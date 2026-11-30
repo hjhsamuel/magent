@@ -40,4 +40,10 @@ Title: 简单加法计算
 
 User message: 请给我写一个 Python 快速排序算法
 Title: Python 快速排序
+
+User message: hi
+Title: Greeting exchange
+
+User message: 你好
+Title: 问候交流
 `
