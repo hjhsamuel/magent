@@ -48,7 +48,7 @@ func InputSchema(properties map[string]*jsonschema.Schema) *jsonschema.Schema {
 func initCron(api *Api) {
 	id := &jsonschema.Schema{
 		Type:        "string",
-		Description: "The 24-character hexadecimal job ID returned by get_cronjob_list for the current user.",
+		Description: "Job ID returned by get_cronjob_list for the current user.",
 	}
 	status := &jsonschema.Schema{
 		Type:        "integer",
@@ -72,14 +72,15 @@ func initCron(api *Api) {
 			Properties: map[string]*jsonschema.Schema{
 				"offset": {
 					Type:        "string",
-					Description: "Exclusive 24-character hexadecimal pagination cursor. Omit it or pass an empty string for the first page. For the next page, pass the offset returned by the previous call.",
+					Description: "Omit for the first page or pass an empty string. For the next page, pass the offset returned by the previous call.",
 				},
 				"limit": {
 					Type:        "integer",
-					Description: "Maximum number of jobs to return per page. Required integer from 1 to 50 inclusive.",
+					Description: "Maximum number of jobs to return per page. Must be between 1 and 50 inclusive.",
 				},
 				"status": status,
 			},
+			Required: []string{"limit"},
 		},
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, api.GetCronList)
@@ -97,9 +98,10 @@ func initCron(api *Api) {
 				"spec": spec,
 				"content": {
 					Type:        "string",
-					Description: "Input text sent to the agent each time the job runs.",
+					Description: "Input message sent to the agent each time the job runs.",
 				},
 			},
+			Required: []string{"name", "spec", "content"},
 		},
 	}, api.AddCronJob)
 
@@ -112,15 +114,16 @@ func initCron(api *Api) {
 				"id": id,
 				"name": {
 					Type:        "string",
-					Description: "Nonblank new display name for the job.",
+					Description: "New display name for the job.",
 				},
 				"spec": spec,
 				"content": {
 					Type:        "string",
-					Description: "Nonblank replacement text to send to the agent each time the job runs.",
+					Description: "Input message sent to the agent each time the job runs.",
 				},
 				"status": status,
 			},
+			Required: []string{"id"},
 		},
 	}, api.UpdateCronJob)
 
@@ -132,6 +135,7 @@ func initCron(api *Api) {
 			Properties: map[string]*jsonschema.Schema{
 				"id": id,
 			},
+			Required: []string{"id"},
 		},
 		Annotations: &mcp.ToolAnnotations{DestructiveHint: jsonschema.Ptr(true)},
 	}, api.DeleteCronJob)
