@@ -31,6 +31,10 @@ type AddCronJobReq struct {
 	Content string `json:"content"` // 输入消息
 }
 
+type AddCronJobRsp struct {
+	ID string `json:"id"`
+}
+
 type UpdateCronJobReq struct {
 	ID      string  `json:"id"`                // 任务 id
 	Name    *string `json:"name,omitempty"`    // 名称
