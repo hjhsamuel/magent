@@ -1,4 +1,4 @@
-package entities
+package mcpentities
 
 type GetCronListReq struct {
 	Offset string `json:"offset,omitempty"` // 检索游标

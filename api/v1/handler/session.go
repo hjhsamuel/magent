@@ -286,7 +286,7 @@ func (a *Api) GetTurns(ctx *gin.Context) {
 }
 
 // DelSession 接收删除会话请求。
-// @Summary 删除会话（尚未实现）
+// @Summary 删除会话
 // @Description 当前仅校验会话 ID，校验通过后返回空响应，会话仍然保留。
 // @Tags session
 // @Produce json
@@ -305,5 +305,19 @@ func (a *Api) DelSession(ctx *gin.Context) {
 			Message: "invalid params: id is required",
 		})
 		return
+	}
+
+	auth, _ := utils.GetAuth(ctx)
+	err := a.srv.DeleteSession(auth, req.ID)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, utils.Response{
+			Code:    http.StatusInternalServerError,
+			Message: err.Error(),
+		})
+	} else {
+		ctx.JSON(http.StatusOK, utils.Response{
+			Code: http.StatusOK,
+			Data: "OK",
+		})
 	}
 }

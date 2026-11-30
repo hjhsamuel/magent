@@ -404,7 +404,7 @@ paths:
           description: 身份验证失败
           schema:
             $ref: '#/definitions/utils.Response'
-      summary: 删除会话（尚未实现）
+      summary: 删除会话
       tags:
       - session
   /magent/v1/session/{id}/approval:

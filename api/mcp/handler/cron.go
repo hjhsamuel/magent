@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/hjhsamuel/magent/api/mcp/entities"
+	"github.com/hjhsamuel/magent/api/mcp/mcpentities"
 	"github.com/hjhsamuel/magent/api/utils"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -12,29 +12,29 @@ import (
 func (a *Api) GetCronList(
 	ctx context.Context,
 	req *mcp.CallToolRequest,
-	input entities.GetCronListReq,
-) (*mcp.CallToolResult, entities.GetCronListRsp, error) {
+	input mcpentities.GetCronListReq,
+) (*mcp.CallToolResult, mcpentities.GetCronListRsp, error) {
 	auth, err := utils.GetMcpAuth(ctx)
 	if err != nil {
-		return nil, entities.GetCronListRsp{}, err
+		return nil, mcpentities.GetCronListRsp{}, err
 	}
 
 	if input.Limit < 1 || input.Limit > 50 {
-		return nil, entities.GetCronListRsp{}, errors.New("limit must be from 1 to 50")
+		return nil, mcpentities.GetCronListRsp{}, errors.New("limit must be from 1 to 50")
 	}
 
 	objs, err := a.srv.GetCronList(auth, input.Offset, input.Limit, input.Status)
 	if err != nil {
-		return nil, entities.GetCronListRsp{}, err
+		return nil, mcpentities.GetCronListRsp{}, err
 	}
 
-	rsp := entities.GetCronListRsp{
+	rsp := mcpentities.GetCronListRsp{
 		Offset: input.Offset,
-		Data:   make([]*entities.CronInfo, 0, len(objs)),
+		Data:   make([]*mcpentities.CronInfo, 0, len(objs)),
 	}
 	for _, item := range objs {
 		rsp.Offset = item.ID.Hex()
-		rsp.Data = append(rsp.Data, &entities.CronInfo{
+		rsp.Data = append(rsp.Data, &mcpentities.CronInfo{
 			ID:        item.ID.Hex(),
 			Name:      item.Name,
 			Schedule:  item.Schedule,
@@ -50,28 +50,28 @@ func (a *Api) GetCronList(
 func (a *Api) AddCronJob(
 	ctx context.Context,
 	req *mcp.CallToolRequest,
-	input entities.AddCronJobReq,
-) (*mcp.CallToolResult, entities.AddCronJobRsp, error) {
+	input mcpentities.AddCronJobReq,
+) (*mcp.CallToolResult, mcpentities.AddCronJobRsp, error) {
 	auth, err := utils.GetMcpAuth(ctx)
 	if err != nil {
-		return nil, entities.AddCronJobRsp{}, err
+		return nil, mcpentities.AddCronJobRsp{}, err
 	}
 
 	if input.Name == "" || input.Spec == "" || input.Content == "" {
-		return nil, entities.AddCronJobRsp{}, errors.New("name, spec and content are required")
+		return nil, mcpentities.AddCronJobRsp{}, errors.New("name, spec and content are required")
 	}
 
 	id, err := a.srv.AddCronJob(auth, input.Name, input.Spec, input.Content)
 	if err != nil {
-		return nil, entities.AddCronJobRsp{}, err
+		return nil, mcpentities.AddCronJobRsp{}, err
 	}
-	return nil, entities.AddCronJobRsp{ID: id.Hex()}, nil
+	return nil, mcpentities.AddCronJobRsp{ID: id.Hex()}, nil
 }
 
 func (a *Api) UpdateCronJob(
 	ctx context.Context,
 	req *mcp.CallToolRequest,
-	input entities.UpdateCronJobReq,
+	input mcpentities.UpdateCronJobReq,
 ) (*mcp.CallToolResult, any, error) {
 	auth, err := utils.GetMcpAuth(ctx)
 	if err != nil {
@@ -92,7 +92,7 @@ func (a *Api) UpdateCronJob(
 func (a *Api) DeleteCronJob(
 	ctx context.Context,
 	req *mcp.CallToolRequest,
-	input entities.DeleteCronJobReq,
+	input mcpentities.DeleteCronJobReq,
 ) (*mcp.CallToolResult, any, error) {
 	auth, err := utils.GetMcpAuth(ctx)
 	if err != nil {

@@ -400,7 +400,7 @@ const docTemplate = `{
                 "tags": [
                     "session"
                 ],
-                "summary": "删除会话（尚未实现）",
+                "summary": "删除会话",
                 "parameters": [
                     {
                         "type": "string",
