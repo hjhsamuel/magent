@@ -43,7 +43,7 @@ func (s *Service) init() error {
 }
 
 func (s *Service) initCronJobs() error {
-	err := s.cron.AddCronJob("_online_tools", "@every 1m", &CronOnlineTools{})
+	err := s.cron.AddCronJob("_online_tools", "@every 1m", &CronOnlineTools{s: s})
 	if err != nil {
 		return err
 	}
