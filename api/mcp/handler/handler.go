@@ -46,6 +46,14 @@ func InputSchema(properties map[string]*jsonschema.Schema) *jsonschema.Schema {
 }
 
 func initCron(api *Api) {
+	name := &jsonschema.Schema{
+		Type:        "string",
+		Description: "Brief summary of what the job does. You can summarize content to create it. Users see this name, so write it clearly in the language of the current conversation.",
+	}
+	content := &jsonschema.Schema{
+		Type:        "string",
+		Description: "Message sent to the agent with instructions to follow each time the job runs. Users also see this message, so write it clearly in the language of the current conversation.",
+	}
 	id := &jsonschema.Schema{
 		Type:        "string",
 		Description: "Job ID returned by get_cronjob_list for the current user.",
@@ -91,15 +99,9 @@ func initCron(api *Api) {
 		InputSchema: &jsonschema.Schema{
 			Type: "object",
 			Properties: map[string]*jsonschema.Schema{
-				"name": {
-					Type:        "string",
-					Description: "Display name for the job.",
-				},
-				"spec": spec,
-				"content": {
-					Type:        "string",
-					Description: "Input message sent to the agent each time the job runs.",
-				},
+				"name":    name,
+				"spec":    spec,
+				"content": content,
 			},
 			Required: []string{"name", "spec", "content"},
 		},
@@ -111,17 +113,11 @@ func initCron(api *Api) {
 		InputSchema: &jsonschema.Schema{
 			Type: "object",
 			Properties: map[string]*jsonschema.Schema{
-				"id": id,
-				"name": {
-					Type:        "string",
-					Description: "New display name for the job.",
-				},
-				"spec": spec,
-				"content": {
-					Type:        "string",
-					Description: "Input message sent to the agent each time the job runs.",
-				},
-				"status": status,
+				"id":      id,
+				"name":    name,
+				"spec":    spec,
+				"content": content,
+				"status":  status,
 			},
 			Required: []string{"id"},
 		},
