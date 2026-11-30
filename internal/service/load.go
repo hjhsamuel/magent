@@ -8,6 +8,7 @@ import (
 
 	"github.com/hjhsamuel/magent/internal/codex"
 	"github.com/hjhsamuel/magent/internal/store/schema"
+	"github.com/sirupsen/logrus"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	corev1 "k8s.io/api/core/v1"
 )
@@ -74,7 +75,7 @@ func (s *Service) syncSession(userId int, objs ...*schema.Session) error {
 	}
 	runMap, err := ur.ThreadStatuses(context.Background(), ids...)
 	if err != nil {
-		return err
+		logrus.WithError(err).Warn("get session status")
 	}
 
 	doneIds := make([]string, 0)
@@ -107,7 +108,8 @@ func (s *Service) syncSession(userId int, objs ...*schema.Session) error {
 	if len(doneIds) != 0 {
 		turnMap, err := ur.ThreadTurns(context.Background(), 1, doneIds...)
 		if err != nil {
-			return err
+			logrus.WithError(err).Warn("get turns")
+			return nil
 		}
 		for runId, turns := range turnMap {
 			if len(turns) == 0 {
