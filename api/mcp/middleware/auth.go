@@ -1,4 +1,4 @@
-package handler
+package middleware
 
 import (
 	"context"
@@ -9,16 +9,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-// GetAuth returns the authenticated caller for the current MCP tool call.
-func GetAuth(ctx context.Context) (*utils.Auth, error) {
-	caller, ok := ctx.Value(utils.AuthKey).(*utils.Auth)
-	if !ok || caller == nil {
-		return nil, errors.New("unauthorized")
-	}
-	return caller, nil
-}
-
-func authenticateToolCall(next mcp.MethodHandler) mcp.MethodHandler {
+func AuthenticateToolCall(next mcp.MethodHandler) mcp.MethodHandler {
 	return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
 		if method != "tools/call" {
 			return next(ctx, method, req)

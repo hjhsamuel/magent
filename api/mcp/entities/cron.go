@@ -22,19 +22,19 @@ type CronInfo struct {
 }
 
 type DeleteCronJobReq struct {
-	ID string `json:"id"`
+	ID string `json:"id"` // 任务 id
 }
 
 type AddCronJobReq struct {
-	Name    string `json:"name"`
-	Spec    string `json:"spec"`
-	Content string `json:"content"`
+	Name    string `json:"name"`    // 名称
+	Spec    string `json:"spec"`    // 执行周期
+	Content string `json:"content"` // 输入消息
 }
 
 type UpdateCronJobReq struct {
-	ID      string  `json:"id"`
-	Name    *string `json:"name,omitempty"`
-	Spec    *string `json:"spec,omitempty"`
-	Content *string `json:"content,omitempty"`
-	Status  *int    `json:"status,omitempty"`
+	ID      string  `json:"id"`                // 任务 id
+	Name    *string `json:"name,omitempty"`    // 名称
+	Spec    *string `json:"spec,omitempty"`    // 执行周期
+	Content *string `json:"content,omitempty"` // 输入消息
+	Status  *int    `json:"status,omitempty"`  // 状态
 }

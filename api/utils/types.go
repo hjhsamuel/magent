@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"context"
 	"errors"
 
 	"github.com/gin-gonic/gin"
@@ -46,6 +47,14 @@ func GetAuth(ctx *gin.Context) (*Auth, error) {
 		return nil, errors.New("not exists")
 	}
 	return val.(*Auth), nil
+}
+
+func GetMcpAuth(ctx context.Context) (*Auth, error) {
+	caller, ok := ctx.Value(AuthKey).(*Auth)
+	if !ok || caller == nil {
+		return nil, errors.New("unauthorized")
+	}
+	return caller, nil
 }
 
 func ParseAuth(raw string) (*Auth, error) {
