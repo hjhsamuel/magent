@@ -26,16 +26,6 @@ func (m *MCP) connect(ctx context.Context) (*mcp.ClientSession, error) {
 	return m.client.Connect(ctx, transport, nil)
 }
 
-func (m *MCP) Ping(ctx context.Context) error {
-	conn, err := m.connect(ctx)
-	if err != nil {
-		return err
-	}
-	defer conn.Close()
-
-	return conn.Ping(ctx, nil)
-}
-
 func NewMCP(url string, headers map[string]string) (*MCP, error) {
 	client := mcp.NewClient(&mcp.Implementation{
 		Name:    "magent",

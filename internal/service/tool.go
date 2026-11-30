@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/hjhsamuel/magent/api/utils"
-	"github.com/hjhsamuel/magent/internal/mcpx"
 	"github.com/hjhsamuel/magent/internal/skill"
 	"github.com/hjhsamuel/magent/internal/store/schema"
 	"github.com/sirupsen/logrus"
@@ -20,18 +19,6 @@ func (s *Service) AddMcp(auth *utils.Auth, obj *schema.Tool) (string, error) {
 	obj.Kind = schema.ToolMcp
 	obj.Creator = auth.ID
 	obj.CreatedAt = time.Now()
-
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
-	mcpSrv, err := mcpx.NewMCP(obj.Url, nil)
-	if err != nil {
-		return "", err
-	}
-	if err = mcpSrv.Ping(ctx); err != nil {
-		return "", err
-	}
-
 	obj.Status = schema.ToolStatusReady
 
 	id, err := s.store.AddTool(context.Background(), obj)
