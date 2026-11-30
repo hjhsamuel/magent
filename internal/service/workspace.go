@@ -216,7 +216,7 @@ func (s *Service) updateAllUserWorkspace(hasMcp, hasSkill bool) error {
 	for _, item := range entries {
 		_ = fx.CopyFile(
 			cfgPath,
-			filepath.Join(rootPath, item.Name()),
+			filepath.Join(rootPath, item.Name(), "config.toml"),
 		)
 	}
 	// 获取 pod
