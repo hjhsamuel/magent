@@ -24,6 +24,10 @@ type ApprovalInfo struct {
 	Params json.RawMessage `json:"params" swaggertype:"object"` // 审批响应。权限：回传；mcp：JsonSchema 响应结果
 }
 
+type CancelReq struct {
+	ID string `uri:"id" swaggerignore:"true"` // 会话 id
+}
+
 type GetSessionListReq struct {
 	Offset string `form:"offset"` // 检索游标
 	Limit  int64  `form:"limit"`  // 检索数量

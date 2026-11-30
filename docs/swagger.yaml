@@ -450,6 +450,41 @@ paths:
       summary: 提交审批结果
       tags:
       - session
+  /magent/v1/session/{id}/cancel:
+    post:
+      parameters:
+      - description: 会话 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 中断请求已确认
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.Response'
+            - properties:
+                data:
+                  type: string
+              type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/utils.Response'
+        "401":
+          description: 身份验证失败
+          schema:
+            $ref: '#/definitions/utils.Response'
+        "500":
+          description: 服务内部错误
+          schema:
+            $ref: '#/definitions/utils.Response'
+      summary: 中断当前轮次
+      tags:
+      - session
   /magent/v1/session/{id}/chat:
     post:
       consumes:

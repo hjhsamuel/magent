@@ -112,6 +112,43 @@ func (a *Api) Approval(ctx *gin.Context) {
 	}
 }
 
+// Cancel 中断会话中正在执行的轮次。
+// @Summary 中断当前轮次
+// @Tags session
+// @Produce json
+// @Param id path string true "会话 ID"
+// @Success 200 {object} utils.Response{data=string} "中断请求已确认"
+// @Failure 400 {object} utils.Response "请求参数错误"
+// @Failure 401 {object} utils.Response "身份验证失败"
+// @Failure 500 {object} utils.Response "服务内部错误"
+// @Router /magent/v1/session/{id}/cancel [post]
+func (a *Api) Cancel(ctx *gin.Context) {
+	var req entities.CancelReq
+	_ = ctx.ShouldBindUri(&req)
+
+	if req.ID == "" {
+		ctx.JSON(http.StatusBadRequest, utils.Response{
+			Code:    http.StatusBadRequest,
+			Message: "invalid params: id is required",
+		})
+		return
+	}
+
+	auth, _ := utils.GetAuth(ctx)
+	err := a.srv.Cancel(auth, req.ID)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, utils.Response{
+			Code:    http.StatusInternalServerError,
+			Message: err.Error(),
+		})
+	} else {
+		ctx.JSON(http.StatusOK, utils.Response{
+			Code: http.StatusOK,
+			Data: "OK",
+		})
+	}
+}
+
 // GetSessionList 获取会话列表。
 // @Summary 获取会话列表
 // @Tags session

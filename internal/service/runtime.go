@@ -19,6 +19,7 @@ import (
 	"github.com/hjhsamuel/magent/internal/store/schema"
 	"github.com/sirupsen/logrus"
 	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 func (s *Service) Listen(
@@ -416,4 +417,50 @@ func (s *Service) getWebsocketHeaders() http.Header {
 	headers := make(http.Header)
 	headers.Set("Authorization", "Bearer "+s.wsToken)
 	return headers
+}
+
+func (s *Service) Cancel(auth *utils.Auth, sessionId string) error {
+	sid, err := bson.ObjectIDFromHex(sessionId)
+	if err != nil {
+		return err
+	}
+	session, err := s.store.GetSession(
+		context.Background(),
+		bson.M{
+			"_id":    sid,
+			"user":   auth.ID,
+			"status": schema.SessionStateRunning,
+		},
+	)
+	if err != nil {
+		return err
+	}
+	if session.Seq == 0 {
+		return errors.New("no active turn")
+	}
+	server, err := s.cm.CreateOrGet(auth.ID, s.getWebsocketHeaders())
+	if err != nil {
+		return errors.New("runtime not found")
+	}
+	r := server.GetRuntime(session.RunId)
+	if r == nil {
+		return errors.New("runtime not found")
+	}
+
+	// StartTurn uses the session sequence before incrementing it as the turn index.
+	turns, err := s.store.GetTurnList(
+		context.Background(),
+		bson.M{"session": sid, "index": bson.M{"$lt": session.Seq}},
+		options.Find().SetSort(bson.M{"_id": -1}).SetLimit(1),
+	)
+	if err != nil {
+		return err
+	}
+	if len(turns) != 1 || turns[0].TurnID == "" {
+		return errors.New("active turn ID unavailable")
+	}
+	return r.TurnInterrupt(context.Background(), codex.TurnInterruptParams{
+		ThreadID: session.RunId,
+		TurnID:   turns[0].TurnID,
+	})
 }
