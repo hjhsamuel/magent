@@ -11,7 +11,7 @@ type Config struct {
 	ModelCatalogJson      string               `toml:"model_catalog_json"`
 	SandBoxMode           SandBoxModeKind      `toml:"sandbox_mode"`
 	ModelProviders        map[string]Model     `toml:"model_providers"`
-	McpServers            map[string]McpServer `toml:"mcp_servers"`
+	McpServers            map[string]McpServer `toml:"mcp_servers,omitempty"`
 }
 
 type ApprovalPolicy struct {
@@ -30,14 +30,14 @@ type Model struct {
 	Name                    string       `toml:"name"`
 	BaseUrl                 string       `toml:"base_url"`
 	WireApi                 ModelApiKind `toml:"wire_api"`
-	EnvKey                  string       `toml:"env_key"`
-	ExperimentalBearerToken string       `toml:"experimental_bearer_token"`
+	EnvKey                  string       `toml:"env_key,omitempty"`
+	ExperimentalBearerToken string       `toml:"experimental_bearer_token,omitempty"`
 }
 
 type McpServer struct {
 	Url               string            `toml:"url"`
-	BearerTokenEnvVar string            `toml:"bearer_token_env_var"`
-	HttpHeaders       map[string]string `toml:"http_headers"`
+	BearerTokenEnvVar string            `toml:"bearer_token_env_var,omitempty"`
+	HttpHeaders       map[string]string `toml:"http_headers,omitempty"`
 	ToolTimeoutSec    int               `toml:"tool_timeout_sec"`
 }
 
