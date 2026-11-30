@@ -96,3 +96,39 @@ data:你好
 
 **断线续传**：使用 `GET /session/stream?id=<会话 ID>&seq=<最后已处理的正序号>`。普通事件从 1 递增；`init` 和重连时补发的待审批请求使用 0，应保留已有游标，并按审批请求 ID 去重。每条流同时支持一个订阅者，最多缓存 1024 个事件。省略 `seq` 或传 0 会读取所有保留事件；游标越界时从最近保留的 `part_end` 或 `complete` 恢复，若无标记则从最早保留事件开始。生产者和订阅者均断开 10 秒后缓存会被回收，历史轮次可通过 `GET /session/<会话 ID>/turns?limit=10` 查询。
 
+## 数据库配置
+
+使用 mongosh 连接到 `MAGENT_STORAGE_DSN` 指向的 MongoDB 实例后，依次执行以下两段命令。示例数据库名为 `magent`，部署时请将其替换为 `MAGENT_STORAGE_DB` 的实际值。
+
+### 创建集合
+
+```javascript
+db = db.getSiblingDB("magent")
+db.createCollection("magent_session")
+db.createCollection("magent_turn")
+db.createCollection("magent_tool")
+db.createCollection("magent_cron")
+```
+
+### 创建索引
+
+MongoDB 会自动创建 `_id` 索引。以下索引对应服务中的查询条件和分页顺序。
+
+```javascript
+// 会话：按用户分页、按运行 ID 更新、按状态恢复会话
+db.magent_session.createIndex({ user: 1, _id: -1 })
+db.magent_session.createIndex({ run_id: 1 })
+db.magent_session.createIndex({ status: 1 })
+
+// 轮次：按会话分页、按会话和轮次序号定位记录
+db.magent_turn.createIndex({ session: 1, _id: -1 })
+db.magent_turn.createIndex({ session: 1, index: 1 })
+
+// 工具：按类型分页、按状态筛选
+db.magent_tool.createIndex({ kind: 1, _id: -1 })
+db.magent_tool.createIndex({ status: 1 })
+
+// 定时任务：按创建者分页、按状态加载已启用的任务
+db.magent_cron.createIndex({ creator: 1, _id: 1 })
+db.magent_cron.createIndex({ status: 1 })
+```
