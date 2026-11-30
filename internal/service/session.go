@@ -24,7 +24,7 @@ func (s *Service) GetSessionList(
 		if err != nil {
 			return nil, err
 		}
-		filter["_id"] = bson.M{"$lt": id}
+		filter["_id"] = bson.M{"$gt": id}
 	}
 
 	return s.store.FindSession(
@@ -51,7 +51,7 @@ func (s *Service) GetTurns(
 		if err != nil {
 			return nil, err
 		}
-		filter["_id"] = bson.M{"$lt": turnId}
+		filter["_id"] = bson.M{"$gt": turnId}
 	}
 
 	return s.store.GetTurnList(

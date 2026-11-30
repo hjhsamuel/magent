@@ -310,8 +310,10 @@ func (s *Service) getWorkspaceConfig(addMcps, delMcps []*schema.Tool) (*codex.Co
 		return nil, err
 	}
 
-	var cfg *codex.Config
-	if err = toml.Unmarshal(data, &cfg); err != nil {
+	cfg := &codex.Config{
+		McpServers: make(map[string]codex.McpServer),
+	}
+	if err = toml.Unmarshal(data, cfg); err != nil {
 		return nil, fmt.Errorf("decode %s: %w", path, err)
 	}
 
