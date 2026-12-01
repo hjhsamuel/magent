@@ -84,6 +84,7 @@ data:你好
 | `reasoning_delta` | `{"data":"思考片段"}` | 按序追加到思考区域 |
 | `message_delta` | `{"data":"正文片段"}` | 按序追加到当前回复 |
 | `part_end` | 无业务载荷 | 标记当前输出项结束，忽略 data |
+| `mcp_app` | 包含 `id`、`server`、`uri`、`arguments`，以及上游提供的工具名 `tool`、原始调用结果 `result` 和显示模式 `mode` | 调用成功完成时发送，随后发送 `part_end` |
 | `approve` | 包含 `id`、`method`、`content` 的 JSON 对象 | 展示请求并回传决定。权限请求另带 `permission`，MCP 表单请求另带 `schema` |
 | `error` | `{"message":"错误说明","additional_details":"补充信息"}` | 展示运行时错误 |
 | `complete` | 原始文本，内容为最终回复或本轮错误信息 | 结束当前轮次，保留订阅以接收后续轮次 |

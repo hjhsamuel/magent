@@ -26,6 +26,28 @@ type completedTurn struct {
 func parseRuntimeMessage(e codex.Message) (*ringbuffer.Payload, *completedTurn, error) {
 	switch e.Method {
 	case codex.MethodItemCompleted:
+		var params struct {
+			Item json.RawMessage `json:"item"`
+		}
+		if json.Unmarshal(e.Params, &params) == nil {
+			if item, ok := codex.AppResource(params.Item); ok {
+				data := ringbuffer.McpAppEvent{
+					Tool:      item.Tool,
+					Result:    item.Result,
+					ID:        item.ID,
+					Server:    item.Server,
+					Uri:       item.McpAppResourceURI,
+					Arguments: item.Arguments,
+				}
+				if item.McpAppUI != nil {
+					data.Mode = string(item.McpAppUI.PreferredModelDisplayMode)
+				}
+				return &ringbuffer.Payload{
+					Type: ringbuffer.SSEventMcpApp,
+					Data: data,
+				}, nil, nil
+			}
+		}
 		return &ringbuffer.Payload{
 			Type: ringbuffer.SSEventPartEnd,
 		}, nil, nil

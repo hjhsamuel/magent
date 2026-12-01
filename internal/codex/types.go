@@ -1,5 +1,7 @@
 package codex
 
+import "encoding/json"
+
 type Config struct {
 	Model                 string               `toml:"model"`
 	ModelProvider         string               `toml:"model_provider"`
@@ -123,4 +125,44 @@ type SummaryItem struct {
 type TextUserInput struct {
 	Text string `json:"text"`
 	Type string `json:"type"`
+}
+
+type McpToolCallItem struct {
+	ID                string          `json:"id"`
+	Arguments         json.RawMessage `json:"arguments"`
+	Server            string          `json:"server"`
+	Result            json.RawMessage `json:"result,omitempty"`
+	Status            string          `json:"status"`
+	Tool              string          `json:"tool"`
+	Type              string          `json:"type"`
+	McpAppResourceURI string          `json:"mcpAppResourceUri"`
+	McpAppUI          *McpAppUI       `json:"mcpAppUi"`
+}
+
+type McpAppUI struct {
+	ResourceURI               string            `json:"resourceUri"`
+	PreferredModelDisplayMode McpAppDisplayMode `json:"preferredModelDisplayMode"`
+}
+
+type McpAppDisplayMode string
+
+const (
+	McpAppDisplayInline     McpAppDisplayMode = "inline"
+	McpAppDisplayFullScreen McpAppDisplayMode = "fullscreen"
+)
+
+// AppResource extracts the UI reference from a completed MCP tool call.
+func AppResource(raw json.RawMessage) (McpToolCallItem, bool) {
+	var item McpToolCallItem
+	if err := json.Unmarshal(raw, &item); err != nil {
+		return McpToolCallItem{}, false
+	}
+	if item.Type != string(McpToolCall) || item.Status != "completed" {
+		return McpToolCallItem{}, false
+	}
+
+	if ui := item.McpAppUI; ui != nil && ui.ResourceURI != "" {
+		item.McpAppResourceURI = ui.ResourceURI
+	}
+	return item, item.McpAppResourceURI != ""
 }

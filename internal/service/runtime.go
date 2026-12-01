@@ -296,6 +296,10 @@ func (s *Service) solveRuntimeEvents(
 			}
 			if payload != nil {
 				_, _ = producer.Write(*payload)
+				// 如果是 mcp_app 信号，补充一个 part_end
+				if payload.Type == ringbuffer.SSEventMcpApp {
+					_, _ = producer.Write(ringbuffer.Payload{Type: ringbuffer.SSEventPartEnd})
+				}
 			}
 			if completed == nil {
 				continue

@@ -21,7 +21,7 @@ var (
 type Payload struct {
 	ID   uint64
 	Type SSEvent
-	Data any // 除了 approve，其余都为 CommonEvent 或空
+	Data any
 }
 
 type SSEvent string
@@ -30,6 +30,7 @@ const (
 	SSEventInit           SSEvent = "init"            // 完成初始化
 	SSEventTitle          SSEvent = "title"           // 标题
 	SSEventPartEnd        SSEvent = "part_end"        // 中间段落结束
+	SSEventMcpApp         SSEvent = "mcp_app"         // MCP 应用资源
 	SSEventReasoningDelta SSEvent = "reasoning_delta" // 思考片段
 	SSEventReasoning      SSEvent = "reasoning"       // 思考内容
 	SSEventMessageDelta   SSEvent = "message_delta"   // 正文片段
@@ -67,4 +68,14 @@ type ElicitationReq struct {
 type ErrorEvent struct {
 	Message           string `json:"message"`
 	AdditionalDetails string `json:"additional_details"`
+}
+
+type McpAppEvent struct {
+	Tool      string          `json:"tool,omitempty"`
+	Result    json.RawMessage `json:"result,omitempty"`
+	ID        string          `json:"id"`
+	Server    string          `json:"server"`
+	Uri       string          `json:"uri"`
+	Arguments json.RawMessage `json:"arguments"`
+	Mode      string          `json:"mode,omitempty"`
 }
