@@ -41,6 +41,7 @@ const (
 
 	MethodListSkills       Method = "skills/list"
 	MethodReloadMCPServers Method = "config/mcpServer/reload"
+	MethodMcpResourceRead  Method = "mcpServer/resource/read"
 )
 
 type Message struct {
@@ -294,6 +295,19 @@ type ThreadTurnsListResponse struct {
 type ThreadReadParams struct {
 	ThreadID     string `json:"threadId"`
 	IncludeTurns bool   `json:"includeTurns"`
+}
+
+type McpResourceReadResponse struct {
+	Contents     []McpResourceContent `json:"contents"`
+	OriginCallID *string              `json:"originCallId"`
+}
+
+type McpResourceContent struct {
+	URI      string          `json:"uri"`
+	MimeType *string         `json:"mimeType,omitempty"`
+	Text     *string         `json:"text,omitempty"`
+	Blob     *string         `json:"blob,omitempty"`
+	Meta     json.RawMessage `json:"_meta,omitempty"`
 }
 
 type ThreadDeleteParams struct {

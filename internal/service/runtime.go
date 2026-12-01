@@ -417,6 +417,35 @@ func (s *Service) Approve(
 	}
 }
 
+func (s *Service) ReadMcpResource(auth *utils.Auth, id, callID, server, uri string) (*codex.McpResourceReadResponse, error) {
+	sid, err := bson.ObjectIDFromHex(id)
+	if err != nil {
+		return nil, err
+	}
+	obj, err := s.store.GetSession(
+		context.Background(),
+		bson.M{
+			"_id":    sid,
+			"user":   auth.ID,
+			"status": bson.M{"$ne": schema.SessionStateDeleted},
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	if obj.RunId == "" {
+		return nil, errors.New("resource not found")
+	}
+	user, err := s.cm.CreateOrGet(auth.ID, s.getWebsocketHeaders())
+	if err != nil {
+		return nil, err
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	return user.ReadMcpResource(ctx, obj.RunId, callID, server, uri)
+}
+
 func (s *Service) getWebsocketHeaders() http.Header {
 	headers := make(http.Header)
 	headers.Set("Authorization", "Bearer "+s.wsToken)

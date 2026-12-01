@@ -12,6 +12,7 @@ func sessionRoute(api *handler.Api, g *gin.RouterGroup) {
 	group.POST("/:id/chat", api.Chat)
 	group.POST("/:id/approval", api.Approval)
 	group.POST("/:id/cancel", api.Cancel)
+	group.POST("/:id/mcp/resource/read", api.ReadMcpResource)
 
 	group.GET("/list", api.GetSessionList)
 	group.GET("/:id/turns", api.GetTurns)

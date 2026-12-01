@@ -627,6 +627,58 @@ const docTemplate = `{
                 }
             }
         },
+        "/magent/v1/session/{id}/mcp/resource/read": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session"
+                ],
+                "summary": "读取 MCP Apps 资源",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "会话 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "mcp_app 事件中的 id、server 和 uri",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/entities.ReadMcpResourceReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/entities.ReadMcpResourceRsp"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/magent/v1/session/{id}/turns": {
             "get": {
                 "produces": [
@@ -1168,6 +1220,31 @@ const docTemplate = `{
                 }
             }
         },
+        "entities.McpResource": {
+            "type": "object",
+            "properties": {
+                "blob": {
+                    "description": "base64 编码 html",
+                    "type": "string"
+                },
+                "meta": {
+                    "description": "渲染配置",
+                    "type": "object"
+                },
+                "mime_type": {
+                    "description": "类型",
+                    "type": "string"
+                },
+                "text": {
+                    "description": "html",
+                    "type": "string"
+                },
+                "uri": {
+                    "description": "uri",
+                    "type": "string"
+                }
+            }
+        },
         "entities.Message": {
             "type": "object",
             "properties": {
@@ -1182,6 +1259,37 @@ const docTemplate = `{
                 "role": {
                     "description": "角色",
                     "type": "string"
+                }
+            }
+        },
+        "entities.ReadMcpResourceReq": {
+            "type": "object",
+            "properties": {
+                "call_id": {
+                    "description": "mcp_app 事件中的工具调用 ID",
+                    "type": "string"
+                },
+                "server": {
+                    "description": "server",
+                    "type": "string"
+                },
+                "uri": {
+                    "description": "uri",
+                    "type": "string"
+                }
+            }
+        },
+        "entities.ReadMcpResourceRsp": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "resources": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/entities.McpResource"
+                    }
                 }
             }
         },

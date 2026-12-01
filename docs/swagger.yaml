@@ -126,6 +126,24 @@ definitions:
         description: 继续检索游标
         type: string
     type: object
+  entities.McpResource:
+    properties:
+      blob:
+        description: base64 编码 html
+        type: string
+      meta:
+        description: 渲染配置
+        type: object
+      mime_type:
+        description: 类型
+        type: string
+      text:
+        description: html
+        type: string
+      uri:
+        description: uri
+        type: string
+    type: object
   entities.Message:
     properties:
       content:
@@ -137,6 +155,27 @@ definitions:
       role:
         description: 角色
         type: string
+    type: object
+  entities.ReadMcpResourceReq:
+    properties:
+      call_id:
+        description: mcp_app 事件中的工具调用 ID
+        type: string
+      server:
+        description: server
+        type: string
+      uri:
+        description: uri
+        type: string
+    type: object
+  entities.ReadMcpResourceRsp:
+    properties:
+      id:
+        type: string
+      resources:
+        items:
+          $ref: '#/definitions/entities.McpResource'
+        type: array
     type: object
   entities.SessionBase:
     properties:
@@ -526,6 +565,37 @@ paths:
           schema:
             $ref: '#/definitions/utils.Response'
       summary: 发送会话消息
+      tags:
+      - session
+  /magent/v1/session/{id}/mcp/resource/read:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 会话 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: mcp_app 事件中的 id、server 和 uri
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/entities.ReadMcpResourceReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/entities.ReadMcpResourceRsp'
+              type: object
+      summary: 读取 MCP Apps 资源
       tags:
       - session
   /magent/v1/session/{id}/turns:

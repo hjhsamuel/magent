@@ -89,6 +89,8 @@ data:你好
 | `error` | `{"message":"错误说明","additional_details":"补充信息"}` | 展示运行时错误 |
 | `complete` | 原始文本，内容为最终回复或本轮错误信息 | 结束当前轮次，保留订阅以接收后续轮次 |
 
+收到 `mcp_app` 后，向 `POST /session/<会话 ID>/mcp/resource/read` 提交事件 data 中的 `id`、`server`、`uri`，例如 `{"id":"call-1","server":"demo","uri":"ui://demo/view"}`。响应的 `data.contents` 包含 MCP 服务器返回的资源内容及元数据。
+
 审批事件的 JSON `id` 是运行时请求 ID。向 `POST /session/<会话 ID>/approval` 回传原始类型的请求 ID 与原始方法名。例如，拒绝一次命令执行请求可提交以下 JSON。
 
 ```json

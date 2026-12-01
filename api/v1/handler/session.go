@@ -149,6 +149,61 @@ func (a *Api) Cancel(ctx *gin.Context) {
 	}
 }
 
+// ReadMcpResource 读取会话中 MCP Apps 工具调用关联的 UI 资源。
+// @Summary 读取 MCP Apps 资源
+// @Tags session
+// @Accept json
+// @Produce json
+// @Param id path string true "会话 ID"
+// @Param body body entities.ReadMcpResourceReq true "mcp_app 事件中的 id、server 和 uri"
+// @Success 200 {object} utils.Response{data=entities.ReadMcpResourceRsp}
+// @Router /magent/v1/session/{id}/mcp/resource/read [post]
+func (a *Api) ReadMcpResource(ctx *gin.Context) {
+	var req entities.ReadMcpResourceReq
+	_ = ctx.ShouldBindUri(&req)
+	_ = ctx.ShouldBindJSON(&req)
+
+	if req.ID == "" {
+		ctx.JSON(http.StatusBadRequest, utils.Response{
+			Code:    http.StatusBadRequest,
+			Message: "invalid params: id is required",
+		})
+		return
+	}
+	if req.CallID == "" || req.Server == "" || req.URI == "" {
+		ctx.JSON(http.StatusBadRequest, utils.Response{
+			Code:    http.StatusBadRequest,
+			Message: "invalid params: call_id, server, uri are required",
+		})
+		return
+	}
+
+	auth, _ := utils.GetAuth(ctx)
+	result, err := a.srv.ReadMcpResource(auth, req.ID, req.CallID, req.Server, req.URI)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, utils.Response{
+			Code:    http.StatusInternalServerError,
+			Message: err.Error(),
+		})
+		return
+	}
+
+	rsp := make([]*entities.McpResource, 0, len(result.Contents))
+	for _, item := range result.Contents {
+		rsp = append(rsp, &entities.McpResource{
+			URI:      item.URI,
+			MimeType: item.MimeType,
+			Text:     item.Text,
+			Blob:     item.Blob,
+			Meta:     item.Meta,
+		})
+	}
+	ctx.JSON(http.StatusOK, utils.Response{
+		Code: http.StatusOK,
+		Data: rsp,
+	})
+}
+
 // GetSessionList 获取会话列表。
 // @Summary 获取会话列表
 // @Tags session

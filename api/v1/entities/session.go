@@ -28,6 +28,26 @@ type CancelReq struct {
 	ID string `uri:"id" swaggerignore:"true"` // 会话 id
 }
 
+type ReadMcpResourceReq struct {
+	ID     string `uri:"id" swaggerignore:"true"` // 会话 id
+	Server string `json:"server"`                 // server
+	URI    string `json:"uri"`                    // uri
+	CallID string `json:"call_id"`                // mcp_app 事件中的工具调用 ID
+}
+
+type ReadMcpResourceRsp struct {
+	ID        string         `json:"id"`
+	Resources []*McpResource `json:"resources"`
+}
+
+type McpResource struct {
+	URI      string          `json:"uri"`                                 // uri
+	MimeType *string         `json:"mime_type,omitempty"`                 // 类型
+	Text     *string         `json:"text,omitempty"`                      // html
+	Blob     *string         `json:"blob,omitempty"`                      // base64 编码 html
+	Meta     json.RawMessage `json:"meta,omitempty" swaggertype:"object"` // 渲染配置
+}
+
 type GetSessionListReq struct {
 	Offset string `form:"offset"` // 检索游标
 	Limit  int64  `form:"limit"`  // 检索数量

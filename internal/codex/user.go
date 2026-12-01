@@ -259,6 +259,37 @@ func (s *UserRuntime) DeleteThreads(ctx context.Context, threadIDs ...string) ([
 	return deleted, nil
 }
 
+func (s *UserRuntime) ReadMcpResource(ctx context.Context, threadID, callID, server, uri string) (*McpResourceReadResponse, error) {
+	s.mu.Lock()
+	r, err := s.connect(ctx)
+	s.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	defer r.Close()
+	go func() {
+		for range r.Events() {
+		}
+	}()
+
+	var result McpResourceReadResponse
+	err = r.call(
+		ctx,
+		MethodMcpResourceRead,
+		map[string]string{
+			"threadId":     threadID,
+			"originCallId": callID,
+			"server":       server,
+			"uri":          uri,
+		},
+		&result,
+	)
+	if err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
 func NewUserRuntime(endpoint string, headers http.Header) (*UserRuntime, error) {
 	u, err := url.Parse(endpoint)
 	if err != nil || (u.Scheme != "ws" && u.Scheme != "wss") || u.Hostname() == "" || u.Fragment != "" || u.User != nil {
