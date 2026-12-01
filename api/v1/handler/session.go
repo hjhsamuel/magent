@@ -386,11 +386,23 @@ func (a *Api) GetTurns(ctx *gin.Context) {
 			Messages: make([]*entities.Message, 0, len(item.Messages)),
 		}
 		for _, elem := range item.Messages {
-			info.Messages = append(info.Messages, &entities.Message{
+			message := &entities.Message{
 				Role:      string(elem.Role),
 				Content:   elem.Content,
 				CreatedAt: elem.CreatedAt.Unix(),
-			})
+			}
+			if elem.McpApp != nil {
+				message.McpApp = &entities.McpApp{
+					ID:        elem.McpApp.ID,
+					Server:    elem.McpApp.Server,
+					Tool:      elem.McpApp.Tool,
+					Uri:       elem.McpApp.Uri,
+					Arguments: elem.McpApp.Arguments,
+					Result:    elem.McpApp.Result,
+					Mode:      elem.McpApp.Mode,
+				}
+			}
+			info.Messages = append(info.Messages, message)
 		}
 		rsp.Data = append(rsp.Data, info)
 	}

@@ -98,9 +98,20 @@ type TurnBase struct {
 }
 
 type Message struct {
-	Role      string `json:"role"`       // 角色
-	Content   string `json:"content"`    // 消息
-	CreatedAt int64  `json:"created_at"` // 创建时间
+	Role      string  `json:"role"`              // 角色
+	Content   string  `json:"content"`           // 消息
+	McpApp    *McpApp `json:"mcp_app,omitempty"` // mcp app
+	CreatedAt int64   `json:"created_at"`        // 创建时间
+}
+
+type McpApp struct {
+	ID        string          `json:"id"`
+	Server    string          `json:"server"`
+	Tool      string          `json:"tool"`
+	Uri       string          `json:"uri"`
+	Arguments json.RawMessage `json:"arguments" swaggertype:"object"`
+	Result    json.RawMessage `json:"result" swaggertype:"object"`
+	Mode      string          `json:"mode"`
 }
 
 type DelSessionReq struct {
