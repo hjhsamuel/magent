@@ -256,12 +256,20 @@ func (s *Service) turnStart(
 	defer r.Close()
 
 	wg := &sync.WaitGroup{}
+	itemEvents := make(chan *schema.Message, 100)
 
 	if turnIndex == 0 && content != "" {
 		wg.Add(1)
 		go s.generateSessionTitle(wg, sessionId, content, producer)
 	}
-	done, message := s.solveRuntimeEvents(r, producer)
+
+	wg.Add(1)
+	go s.appendItemEvents(wg, sessionId, turnIndex, itemEvents)
+
+	done, message := s.solveRuntimeEvents(r, producer, itemEvents)
+
+	// 执行结束，关闭 channel，等待 goroutine 退出
+	close(itemEvents)
 	// 确保标题生成结束
 	wg.Wait()
 
@@ -277,12 +285,29 @@ func (s *Service) turnStart(
 			Data: message.Content,
 		})
 	}
+}
 
+func (s *Service) appendItemEvents(
+	wg *sync.WaitGroup,
+	sid bson.ObjectID,
+	index uint64,
+	ch chan *schema.Message,
+) {
+	defer wg.Done()
+
+	for message := range ch {
+		_ = s.store.UpdateTurn(
+			context.Background(),
+			bson.M{"session": sid, "index": index},
+			bson.M{"$push": bson.M{"messages": message}},
+		)
+	}
 }
 
 func (s *Service) solveRuntimeEvents(
 	r *codex.Runtime,
 	producer *ringbuffer.Producer,
+	itemEvents chan *schema.Message,
 ) (bool, *schema.Message) {
 	for {
 		select {
@@ -298,6 +323,28 @@ func (s *Service) solveRuntimeEvents(
 				_, _ = producer.Write(*payload)
 				// 如果是 mcp_app 信号，补充一个 part_end
 				if payload.Type == ringbuffer.SSEventMcpApp {
+					// 尝试将 mcp app 消息异步写入数据库
+					if v, ok := payload.Data.(ringbuffer.McpAppEvent); ok {
+						message := &schema.Message{
+							Role: schema.MessageRoleMcpApp,
+							McpApp: &schema.McpApp{
+								ID:        v.ID,
+								Server:    v.Server,
+								Tool:      v.Tool,
+								Uri:       v.Uri,
+								Arguments: v.Arguments,
+								Result:    v.Result,
+								Mode:      v.Mode,
+							},
+							CreatedAt: time.Now(),
+						}
+						// 非阻塞传递，允许数据被丢弃
+						select {
+						case itemEvents <- message:
+						default:
+
+						}
+					}
 					_, _ = producer.Write(ringbuffer.Payload{Type: ringbuffer.SSEventPartEnd})
 				}
 			}
