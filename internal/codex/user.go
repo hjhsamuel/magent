@@ -259,21 +259,24 @@ func (s *UserRuntime) DeleteThreads(ctx context.Context, threadIDs ...string) ([
 	return deleted, nil
 }
 
-func (s *UserRuntime) ReadMcpResource(ctx context.Context, threadID, callID, server, uri string) (*McpResourceReadResponse, error) {
+func (s *UserRuntime) callMcp(ctx context.Context, method Method, params, result any) error {
 	s.mu.Lock()
 	r, err := s.connect(ctx)
 	s.mu.Unlock()
 	if err != nil {
-		return nil, err
+		return err
 	}
 	defer r.Close()
 	go func() {
 		for range r.Events() {
 		}
 	}()
+	return r.call(ctx, method, params, result)
+}
 
+func (s *UserRuntime) ReadMcpResource(ctx context.Context, threadID, callID, server, uri string) (*McpResourceReadResponse, error) {
 	var result McpResourceReadResponse
-	err = r.call(
+	err := s.callMcp(
 		ctx,
 		MethodMcpResourceRead,
 		map[string]string{
@@ -285,6 +288,14 @@ func (s *UserRuntime) ReadMcpResource(ctx context.Context, threadID, callID, ser
 		&result,
 	)
 	if err != nil {
+		return nil, err
+	}
+	return &result, nil
+}
+
+func (s *UserRuntime) McpToolCall(ctx context.Context, params *McpServerToolCallParams) (*McpServerToolCallResponse, error) {
+	var result McpServerToolCallResponse
+	if err := s.callMcp(ctx, MethodMcpToolCall, params, &result); err != nil {
 		return nil, err
 	}
 	return &result, nil

@@ -144,6 +144,30 @@ definitions:
         description: uri
         type: string
     type: object
+  entities.McpToolCallReq:
+    properties:
+      _meta:
+        type: object
+      arguments:
+        type: object
+      server:
+        type: string
+      tool:
+        type: string
+    type: object
+  entities.McpToolCallRsp:
+    properties:
+      _meta:
+        type: object
+      content:
+        items:
+          type: object
+        type: array
+      isError:
+        type: boolean
+      structuredContent:
+        type: object
+    type: object
   entities.Message:
     properties:
       content:
@@ -596,6 +620,37 @@ paths:
                   $ref: '#/definitions/entities.ReadMcpResourceRsp'
               type: object
       summary: 读取 MCP Apps 资源
+      tags:
+      - session
+  /magent/v1/session/{id}/mcp/tool/call:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 会话 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 工具调用参数
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/entities.McpToolCallReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/entities.McpToolCallRsp'
+              type: object
+      summary: 调用 MCP 工具
       tags:
       - session
   /magent/v1/session/{id}/turns:

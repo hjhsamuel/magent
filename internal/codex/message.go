@@ -42,6 +42,7 @@ const (
 	MethodListSkills       Method = "skills/list"
 	MethodReloadMCPServers Method = "config/mcpServer/reload"
 	MethodMcpResourceRead  Method = "mcpServer/resource/read"
+	MethodMcpToolCall      Method = "mcpServer/tool/call"
 )
 
 type Message struct {
@@ -295,6 +296,21 @@ type ThreadTurnsListResponse struct {
 type ThreadReadParams struct {
 	ThreadID     string `json:"threadId"`
 	IncludeTurns bool   `json:"includeTurns"`
+}
+
+type McpServerToolCallParams struct {
+	ThreadID  string          `json:"threadId"`
+	Server    string          `json:"server"`
+	Tool      string          `json:"tool"`
+	Arguments json.RawMessage `json:"arguments,omitempty"`
+	Meta      json.RawMessage `json:"_meta,omitempty"`
+}
+
+type McpServerToolCallResponse struct {
+	Content           []json.RawMessage `json:"content"`
+	StructuredContent json.RawMessage   `json:"structuredContent,omitempty"`
+	IsError           *bool             `json:"isError,omitempty"`
+	Meta              json.RawMessage   `json:"_meta,omitempty"`
 }
 
 type McpResourceReadResponse struct {

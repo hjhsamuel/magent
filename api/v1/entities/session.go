@@ -48,6 +48,21 @@ type McpResource struct {
 	Meta     json.RawMessage `json:"meta,omitempty" swaggertype:"object"` // 渲染配置
 }
 
+type McpToolCallReq struct {
+	ID        string          `uri:"id" swaggerignore:"true"` // 会话 id
+	Server    string          `json:"server"`
+	Tool      string          `json:"tool"`
+	Arguments json.RawMessage `json:"arguments,omitempty" swaggertype:"object"`
+	Meta      json.RawMessage `json:"_meta,omitempty" swaggertype:"object"`
+}
+
+type McpToolCallRsp struct {
+	Content           []json.RawMessage `json:"content" swaggertype:"array,object"`
+	StructuredContent json.RawMessage   `json:"structuredContent,omitempty" swaggertype:"object"`
+	IsError           *bool             `json:"isError,omitempty"`
+	Meta              json.RawMessage   `json:"_meta,omitempty" swaggertype:"object"`
+}
+
 type GetSessionListReq struct {
 	Offset string `form:"offset"` // 检索游标
 	Limit  int64  `form:"limit"`  // 检索数量

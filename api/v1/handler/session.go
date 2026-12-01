@@ -6,6 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/hjhsamuel/magent/api/utils"
 	"github.com/hjhsamuel/magent/api/v1/entities"
+	"github.com/hjhsamuel/magent/internal/codex"
 )
 
 // Stream 订阅会话事件流。
@@ -201,6 +202,65 @@ func (a *Api) ReadMcpResource(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, utils.Response{
 		Code: http.StatusOK,
 		Data: rsp,
+	})
+}
+
+// McpToolCall 调用当前会话中的 MCP 工具。
+// @Summary 调用 MCP 工具
+// @Tags session
+// @Accept json
+// @Produce json
+// @Param id path string true "会话 ID"
+// @Param body body entities.McpToolCallReq true "工具调用参数"
+// @Success 200 {object} utils.Response{data=entities.McpToolCallRsp}
+// @Router /magent/v1/session/{id}/mcp/tool/call [post]
+func (a *Api) McpToolCall(ctx *gin.Context) {
+	var req entities.McpToolCallReq
+	_ = ctx.ShouldBindUri(&req)
+	_ = ctx.ShouldBindJSON(&req)
+
+	if req.ID == "" {
+		ctx.JSON(http.StatusBadRequest, utils.Response{
+			Code:    http.StatusBadRequest,
+			Message: "invalid params: id is required",
+		})
+		return
+	}
+	if req.Server == "" || req.Tool == "" {
+		ctx.JSON(http.StatusBadRequest, utils.Response{
+			Code:    http.StatusBadRequest,
+			Message: "invalid params: server, tool are required",
+		})
+		return
+	}
+
+	auth, _ := utils.GetAuth(ctx)
+	result, err := a.srv.McpToolCall(
+		auth,
+		req.ID,
+		&codex.McpServerToolCallParams{
+			Server:    req.Server,
+			Tool:      req.Tool,
+			Arguments: req.Arguments,
+			Meta:      req.Meta,
+		},
+	)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, utils.Response{
+			Code:    http.StatusInternalServerError,
+			Message: err.Error(),
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, utils.Response{
+		Code: http.StatusOK,
+		Data: &entities.McpToolCallRsp{
+			Content:           result.Content,
+			StructuredContent: result.StructuredContent,
+			IsError:           result.IsError,
+			Meta:              result.Meta,
+		},
 	})
 }
 

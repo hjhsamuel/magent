@@ -679,6 +679,58 @@ const docTemplate = `{
                 }
             }
         },
+        "/magent/v1/session/{id}/mcp/tool/call": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session"
+                ],
+                "summary": "调用 MCP 工具",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "会话 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "工具调用参数",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/entities.McpToolCallReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/entities.McpToolCallRsp"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/magent/v1/session/{id}/turns": {
             "get": {
                 "produces": [
@@ -1242,6 +1294,43 @@ const docTemplate = `{
                 "uri": {
                     "description": "uri",
                     "type": "string"
+                }
+            }
+        },
+        "entities.McpToolCallReq": {
+            "type": "object",
+            "properties": {
+                "_meta": {
+                    "type": "object"
+                },
+                "arguments": {
+                    "type": "object"
+                },
+                "server": {
+                    "type": "string"
+                },
+                "tool": {
+                    "type": "string"
+                }
+            }
+        },
+        "entities.McpToolCallRsp": {
+            "type": "object",
+            "properties": {
+                "_meta": {
+                    "type": "object"
+                },
+                "content": {
+                    "type": "array",
+                    "items": {
+                        "type": "object"
+                    }
+                },
+                "isError": {
+                    "type": "boolean"
+                },
+                "structuredContent": {
+                    "type": "object"
                 }
             }
         },
