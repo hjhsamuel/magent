@@ -115,8 +115,6 @@ db.createCollection("magent_cron")
 
 ### 创建索引
 
-MongoDB 会自动创建 `_id` 索引。以下索引对应服务中的查询条件和分页顺序。
-
 ```javascript
 // 会话：按用户分页、按运行 ID 更新、按状态恢复会话
 db.magent_session.createIndex({ user: 1, _id: -1 })
@@ -127,7 +125,8 @@ db.magent_session.createIndex({ status: 1 })
 db.magent_turn.createIndex({ session: 1, _id: -1 })
 db.magent_turn.createIndex({ session: 1, index: 1 })
 
-// 工具：按类型分页、按状态筛选
+// 工具：同类型内名称唯一、按类型分页、按状态筛选
+db.magent_tool.createIndex({ kind: 1, name: 1 }, { unique: true })
 db.magent_tool.createIndex({ kind: 1, _id: -1 })
 db.magent_tool.createIndex({ status: 1 })
 
