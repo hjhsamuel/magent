@@ -32,3 +32,14 @@ type AddToolReq struct {
 type DelToolReq struct {
 	ID string `uri:"id"` // 工具 id
 }
+
+type GetToolDetailReq struct {
+	ID string `uri:"id" swaggerignore:"true"` // 工具 id
+}
+
+type ToolDetail struct {
+	ToolBase
+	Url   string `json:"url"`   // url
+	Kind  int    `json:"kind"`  // 类型。0：mcp；1：skill
+	Token string `json:"token"` // Bearer token
+}

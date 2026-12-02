@@ -179,3 +179,53 @@ func (a *Api) DelTool(ctx *gin.Context) {
 		})
 	}
 }
+
+// GetToolDetail 获取工具详情。
+// @Summary 获取工具详情
+// @Tags tool
+// @Produce json
+// @Param id path string true "工具 ID"
+// @Success 200 {object} utils.Response{data=entities.ToolDetail} "工具详情"
+// @Failure 400 {object} utils.Response "请求参数错误"
+// @Failure 401 {object} utils.Response "身份验证失败"
+// @Failure 500 {object} utils.Response "服务内部错误"
+// @Router /magent/v1/tool/{id} [get]
+func (a *Api) GetToolDetail(ctx *gin.Context) {
+	var req entities.GetToolDetailReq
+	_ = ctx.ShouldBindUri(&req)
+
+	if req.ID == "" {
+		ctx.JSON(http.StatusBadRequest, utils.Response{
+			Code:    http.StatusBadRequest,
+			Message: "invalid params: id is required",
+		})
+		return
+	}
+
+	obj, err := a.srv.GetTool(req.ID)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, utils.Response{
+			Code:    http.StatusInternalServerError,
+			Message: err.Error(),
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, utils.Response{
+		Code: http.StatusOK,
+		Data: &entities.ToolDetail{
+			ToolBase: entities.ToolBase{
+				ID:          obj.ID.Hex(),
+				Name:        obj.Name,
+				Description: obj.Description,
+				Status:      int(obj.Status),
+				Creator:     obj.Creator,
+				CreatedAt:   obj.CreatedAt.Unix(),
+				UpdatedAt:   obj.UpdatedAt.Unix(),
+			},
+			Url:   obj.Url,
+			Kind:  int(obj.Kind),
+			Token: obj.Token,
+		},
+	})
+}

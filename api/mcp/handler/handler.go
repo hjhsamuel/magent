@@ -38,13 +38,6 @@ func NewHandler(srv *service.Service) *mcp.StreamableHTTPHandler {
 	)
 }
 
-func InputSchema(properties map[string]*jsonschema.Schema) *jsonschema.Schema {
-	return &jsonschema.Schema{
-		Type:       "object",
-		Properties: properties,
-	}
-}
-
 func initCron(api *Api) {
 	name := &jsonschema.Schema{
 		Type:        "string",

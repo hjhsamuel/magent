@@ -18,6 +18,7 @@ const (
 	MethodThreadDelete        Method = "thread/delete"
 	MethodThreadTurnsList     Method = "thread/turns/list"
 	MethodThreadStatusChanged Method = "thread/status/changed"
+	MethodThreadItemsList     Method = "thread/items/list"
 
 	MethodTurnStart     Method = "turn/start"
 	MethodTurnStarted   Method = "turn/started"

@@ -12,6 +12,7 @@ import (
 	"github.com/hjhsamuel/magent/internal/store/schema"
 	"github.com/sirupsen/logrus"
 	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
@@ -126,4 +127,25 @@ func (s *Service) GetToolList(kind int, offset string, limit int64) ([]*schema.T
 		filter,
 		options.Find().SetSort(bson.M{"_id": -1}).SetLimit(limit),
 	)
+}
+
+func (s *Service) GetTool(id string) (*schema.Tool, error) {
+	tid, err := bson.ObjectIDFromHex(id)
+	if err != nil {
+		return nil, err
+	}
+
+	objs, err := s.store.FindTools(
+		context.Background(),
+		bson.M{"_id": tid},
+		options.Find().SetLimit(1),
+	)
+	if err != nil {
+		return nil, err
+	}
+	if len(objs) == 0 {
+		return nil, mongo.ErrNoDocuments
+	}
+
+	return objs[0], nil
 }
