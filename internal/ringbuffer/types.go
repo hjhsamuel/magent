@@ -79,3 +79,8 @@ type McpAppEvent struct {
 	Arguments json.RawMessage `json:"arguments"`
 	Mode      string          `json:"mode,omitempty"`
 }
+
+type PlanEvent struct {
+	ID   string `json:"id"`
+	Text string `json:"text"`
+}

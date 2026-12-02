@@ -134,9 +134,13 @@ type McpToolCallItem struct {
 	Result            json.RawMessage `json:"result,omitempty"`
 	Status            string          `json:"status"`
 	Tool              string          `json:"tool"`
-	Type              string          `json:"type"`
+	Type              TurnType        `json:"type"`
 	McpAppResourceURI string          `json:"mcpAppResourceUri"`
 	McpAppUI          *McpAppUI       `json:"mcpAppUi"`
+}
+
+func (i McpToolCallItem) ItemType() TurnType {
+	return i.Type
 }
 
 type McpAppUI struct {
@@ -157,7 +161,7 @@ func AppResource(raw json.RawMessage) (McpToolCallItem, bool) {
 	if err := json.Unmarshal(raw, &item); err != nil {
 		return McpToolCallItem{}, false
 	}
-	if item.Type != string(McpToolCall) || item.Status != "completed" {
+	if item.Type != McpToolCall || item.Status != "completed" {
 		return McpToolCallItem{}, false
 	}
 
@@ -165,4 +169,118 @@ func AppResource(raw json.RawMessage) (McpToolCallItem, bool) {
 		item.McpAppResourceURI = ui.ResourceURI
 	}
 	return item, item.McpAppResourceURI != ""
+}
+
+type ItemsList struct {
+	Data       []*ItemEntry `json:"data"`
+	NextCursor string       `json:"nextCursor"`
+}
+
+type ItemEntry struct {
+	Item          ThreadItem `json:"item"`
+	TurnId        string     `json:"turnId"`
+	StartedAtMs   int64      `json:"startedAtMs"`
+	CompletedAtMs int64      `json:"completedAtMs"`
+}
+
+type ThreadItem struct {
+	ThreadItemItf
+}
+
+func (i *ThreadItem) UnmarshalJSON(content []byte) error {
+	var base ThreadItemBase
+	if err := json.Unmarshal(content, &base); err != nil {
+		return err
+	}
+
+	// 仅包含了必要的部分字段，不解析具体详细信息
+	var item ThreadItemItf
+	switch base.Type {
+	case UserMessage:
+		item = &UserMessageItem{}
+	case AgentMessage:
+		item = &AgentMessageItem{}
+	case Reasoning:
+		item = &ReasoningItem{}
+	case McpToolCall:
+		item = &McpToolCallItem{}
+	case Plan:
+		item = &PlanItem{}
+	case CommandExecution:
+		item = &CommandExecItem{}
+	default:
+		// 其他类型忽略，不做解析
+		return nil
+	}
+
+	if err := json.Unmarshal(content, &item); err != nil {
+		return err
+	}
+	i.ThreadItemItf = item
+	return nil
+}
+
+type ThreadItemBase struct {
+	ID   string   `json:"id"`
+	Type TurnType `json:"type"`
+}
+
+type ThreadItemItf interface {
+	ItemType() TurnType
+}
+
+type UserMessageItem struct {
+	ThreadItemBase
+	Content []*TextUserInput `json:"content"`
+}
+
+func (i UserMessageItem) ItemType() TurnType {
+	return i.Type
+}
+
+type AgentMessageItem struct {
+	ThreadItemBase
+	Text  string        `json:"text"`
+	Phase *MessagePhase `json:"phase"` // nil 表示阶段未知，兼容旧消息
+}
+
+func (i AgentMessageItem) ItemType() TurnType {
+	return i.Type
+}
+
+type MessagePhase string
+
+const (
+	MessagePhaseCommentary    MessagePhase = "commentary"     // mid-turn assistant text
+	MessagePhasePartialAnswer MessagePhase = "partial_answer" // stable answer text
+	MessagePhaseFinalAnswer   MessagePhase = "final_answer"   // the assistant's declared terminal answer text
+)
+
+type ReasoningItem struct {
+	ThreadItemBase
+	Content []string `json:"content"`
+	Summary []string `json:"summary"`
+}
+
+func (i ReasoningItem) ItemType() TurnType {
+	return i.Type
+}
+
+type PlanItem struct {
+	ThreadItemBase
+	Text string `json:"text"`
+}
+
+func (i PlanItem) ItemType() TurnType {
+	return i.Type
+}
+
+type CommandExecItem struct {
+	ThreadItemBase
+	Command string `json:"command"`
+	Cwd     string `json:"cwd"`
+}
+
+func (i CommandExecItem) ItemType() TurnType {
+	return i.Type
 }
