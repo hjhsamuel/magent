@@ -719,6 +719,61 @@
                 }
             }
         },
+        "/magent/v1/session/{id}/turn/{turn_id}/items": {
+            "get": {
+                "description": "通过 SSE 返回指定轮次的条目，成功结束时写入 data 为 \"OK\" 的 JSON 响应。",
+                "produces": [
+                    "text/event-stream",
+                    "application/json"
+                ],
+                "tags": [
+                    "session"
+                ],
+                "summary": "获取会话轮次事件流",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "会话 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "轮次 ID",
+                        "name": "turn_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "轮次条目的 SSE 事件流",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "请求参数错误",
+                        "schema": {
+                            "$ref": "#/definitions/utils.Response"
+                        }
+                    },
+                    "401": {
+                        "description": "身份验证失败",
+                        "schema": {
+                            "$ref": "#/definitions/utils.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/utils.Response"
+                        }
+                    }
+                }
+            }
+        },
         "/magent/v1/session/{id}/turns": {
             "get": {
                 "produces": [
@@ -932,6 +987,62 @@
             }
         },
         "/magent/v1/tool/{id}": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "tool"
+                ],
+                "summary": "获取工具详情",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "工具 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "工具详情",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/entities.ToolDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "请求参数错误",
+                        "schema": {
+                            "$ref": "#/definitions/utils.Response"
+                        }
+                    },
+                    "401": {
+                        "description": "身份验证失败",
+                        "schema": {
+                            "$ref": "#/definitions/utils.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/utils.Response"
+                        }
+                    }
+                }
+            },
             "delete": {
                 "produces": [
                     "application/json"
@@ -1260,6 +1371,32 @@
                 }
             }
         },
+        "entities.McpApp": {
+            "type": "object",
+            "properties": {
+                "arguments": {
+                    "type": "object"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "mode": {
+                    "type": "string"
+                },
+                "result": {
+                    "type": "object"
+                },
+                "server": {
+                    "type": "string"
+                },
+                "tool": {
+                    "type": "string"
+                },
+                "uri": {
+                    "type": "string"
+                }
+            }
+        },
         "entities.McpResource": {
             "type": "object",
             "properties": {
@@ -1332,6 +1469,10 @@
                 "created_at": {
                     "description": "创建时间",
                     "type": "integer"
+                },
+                "mcp_app": {
+                    "description": "mcp app",
+                    "$ref": "#/definitions/entities.McpApp"
                 },
                 "role": {
                     "description": "角色",
@@ -1425,6 +1566,51 @@
                 "updated_at": {
                     "description": "更新时间",
                     "type": "integer"
+                }
+            }
+        },
+        "entities.ToolDetail": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "description": "创建时间",
+                    "type": "integer"
+                },
+                "creator": {
+                    "description": "创建者",
+                    "type": "integer"
+                },
+                "description": {
+                    "description": "描述",
+                    "type": "string"
+                },
+                "id": {
+                    "description": "工具 id",
+                    "type": "string"
+                },
+                "kind": {
+                    "description": "类型。0：mcp；1：skill",
+                    "type": "integer"
+                },
+                "name": {
+                    "description": "名称",
+                    "type": "string"
+                },
+                "status": {
+                    "description": "状态。0：已上线；1：上线中；2：安装中；3：卸载中",
+                    "type": "integer"
+                },
+                "token": {
+                    "description": "Bearer token",
+                    "type": "string"
+                },
+                "updated_at": {
+                    "description": "更新时间",
+                    "type": "integer"
+                },
+                "url": {
+                    "description": "url",
+                    "type": "string"
                 }
             }
         },

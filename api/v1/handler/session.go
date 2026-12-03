@@ -449,6 +449,18 @@ func (a *Api) DelSession(ctx *gin.Context) {
 	}
 }
 
+// GetTurnItems 获取指定会话轮次的事件流。
+// @Summary 获取会话轮次事件流
+// @Description 通过 SSE 返回指定轮次的条目，成功结束时写入 data 为 "OK" 的 JSON 响应。
+// @Tags session
+// @Produce text/event-stream,json
+// @Param id path string true "会话 ID"
+// @Param turn_id path string true "轮次 ID"
+// @Success 200 {string} string "轮次条目的 SSE 事件流"
+// @Failure 400 {object} utils.Response "请求参数错误"
+// @Failure 401 {object} utils.Response "身份验证失败"
+// @Failure 500 {object} utils.Response "服务内部错误"
+// @Router /magent/v1/session/{id}/turn/{turn_id}/items [get]
 func (a *Api) GetTurnItems(ctx *gin.Context) {
 	var req entities.GetTurnItemsReq
 	_ = ctx.ShouldBindUri(&req)
