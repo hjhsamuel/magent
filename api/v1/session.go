@@ -18,4 +18,5 @@ func sessionRoute(api *handler.Api, g *gin.RouterGroup) {
 	group.GET("/list", api.GetSessionList)
 	group.GET("/:id/turns", api.GetTurns)
 	group.DELETE("/:id", api.DelSession)
+	group.GET("/:id/turn/:turn_id/items", api.GetTurnItems)
 }

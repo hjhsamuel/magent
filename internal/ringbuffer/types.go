@@ -38,6 +38,8 @@ const (
 	SSEventComplete       SSEvent = "complete"        // 对话结束
 	SSEventApprove        SSEvent = "approve"         // 审批请求
 	SSEventError          SSEvent = "error"           // 错误信息
+	SSEventUserMessage    SSEvent = "user_message"    // 用户输入消息
+	SSEventCommandExec    SSEvent = "cmd_exec"        // 命令执行
 )
 
 // CommonEvent 将普通的数据进行结构体封装，避免浏览器将 sse 数据的第一个空格移除
@@ -83,4 +85,9 @@ type McpAppEvent struct {
 type PlanEvent struct {
 	ID   string `json:"id"`
 	Text string `json:"text"`
+}
+
+type CmdExecEvent struct {
+	Cwd     string `json:"cwd"`
+	Content string `json:"content"`
 }

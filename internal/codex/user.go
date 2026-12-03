@@ -226,6 +226,59 @@ func (s *UserRuntime) ThreadTurns(ctx context.Context, limit int, threadIDs ...s
 	return results, nil
 }
 
+// ThreadItems returns all items of one turn in execution order.
+func (s *UserRuntime) ThreadItems(
+	ctx context.Context,
+	threadID string,
+	turnID string,
+	yield func(items []*ItemEntry) error,
+) error {
+	if threadID == "" || turnID == "" {
+		return errors.New("thread ID and turn ID are required")
+	}
+	s.mu.Lock()
+	r, err := s.connect(ctx)
+	s.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	defer r.Close()
+	go func() {
+		for range r.Events() {
+		}
+	}()
+
+	params := map[string]any{
+		"threadId":      threadID,
+		"turnId":        turnID,
+		"sortDirection": "asc",
+		"limit":         20,
+	}
+	seen := make(map[string]struct{})
+	for {
+		var page ItemsList
+		if err = r.call(ctx, MethodThreadItemsList, params, &page); err != nil {
+			return fmt.Errorf("list items for thread %q turn %q: %w", threadID, turnID, err)
+		}
+		if page.Data == nil {
+			return fmt.Errorf("list items for thread %q turn %q: missing data", threadID, turnID)
+		}
+
+		if err = yield(page.Data); err != nil {
+			return err
+		}
+
+		if page.NextCursor == "" {
+			return nil
+		}
+		if _, ok := seen[page.NextCursor]; ok {
+			return fmt.Errorf("list items for thread %q turn %q: repeated cursor", threadID, turnID)
+		}
+		seen[page.NextCursor] = struct{}{}
+		params["cursor"] = page.NextCursor
+	}
+}
+
 // DeleteThreads deletes each distinct thread over one temporary connection.
 // It returns successfully deleted IDs in input order, stopping at the first error.
 func (s *UserRuntime) DeleteThreads(ctx context.Context, threadIDs ...string) ([]string, error) {

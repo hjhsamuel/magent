@@ -130,5 +130,4 @@ func (d *Store) GetTurnList(
 		return nil, err
 	}
 	return objs, nil
-
 }

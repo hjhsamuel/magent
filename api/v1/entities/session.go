@@ -117,3 +117,8 @@ type McpApp struct {
 type DelSessionReq struct {
 	ID string `uri:"id"` // 会话 id
 }
+
+type GetTurnItemsReq struct {
+	ID     string `uri:"id" swaggerignore:"true"`      // 会话 id
+	TurnID string `uri:"turn_id" swaggerignore:"true"` // 轮次 id
+}

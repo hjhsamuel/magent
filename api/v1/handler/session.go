@@ -448,3 +448,29 @@ func (a *Api) DelSession(ctx *gin.Context) {
 		})
 	}
 }
+
+func (a *Api) GetTurnItems(ctx *gin.Context) {
+	var req entities.GetTurnItemsReq
+	_ = ctx.ShouldBindUri(&req)
+
+	if req.ID == "" || req.TurnID == "" {
+		ctx.JSON(http.StatusBadRequest, utils.Response{
+			Code:    http.StatusBadRequest,
+			Message: "invalid params: id and turn_id are required",
+		})
+		return
+	}
+
+	err := a.srv.GetTurnItems(ctx, req.ID, req.TurnID)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, utils.Response{
+			Code:    http.StatusInternalServerError,
+			Message: err.Error(),
+		})
+	} else {
+		ctx.JSON(http.StatusOK, utils.Response{
+			Code: http.StatusOK,
+			Data: "OK",
+		})
+	}
+}
