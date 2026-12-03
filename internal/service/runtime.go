@@ -496,7 +496,7 @@ func (s *Service) ReadMcpResource(
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	return ur.ReadMcpResource(ctx, "", callID, server, uri)
+	return ur.ReadMcpResource(ctx, obj.RunId, callID, server, uri)
 }
 
 func (s *Service) McpToolCall(

@@ -312,7 +312,7 @@ func (s *UserRuntime) DeleteThreads(ctx context.Context, threadIDs ...string) ([
 	return deleted, nil
 }
 
-func (s *UserRuntime) callMcp(ctx context.Context, method Method, params, result any) error {
+func (s *UserRuntime) callMcp(ctx context.Context, threadID string, method Method, params, result any) error {
 	s.mu.Lock()
 	r, err := s.connect(ctx)
 	s.mu.Unlock()
@@ -324,6 +324,14 @@ func (s *UserRuntime) callMcp(ctx context.Context, method Method, params, result
 		for range r.Events() {
 		}
 	}()
+	if threadID != "" {
+		if _, err = r.ThreadResume(ctx, ThreadResumeParams{
+			ThreadID:     threadID,
+			ExcludeTurns: true,
+		}); err != nil {
+			return fmt.Errorf("resume thread %q: %w", threadID, err)
+		}
+	}
 	return r.call(ctx, method, params, result)
 }
 
@@ -341,6 +349,7 @@ func (s *UserRuntime) ReadMcpResource(ctx context.Context, threadID, callID, ser
 	var result McpResourceReadResponse
 	err := s.callMcp(
 		ctx,
+		threadID,
 		MethodMcpResourceRead,
 		params,
 		&result,
@@ -353,7 +362,10 @@ func (s *UserRuntime) ReadMcpResource(ctx context.Context, threadID, callID, ser
 
 func (s *UserRuntime) McpToolCall(ctx context.Context, params *McpServerToolCallParams) (*McpServerToolCallResponse, error) {
 	var result McpServerToolCallResponse
-	if err := s.callMcp(ctx, MethodMcpToolCall, params, &result); err != nil {
+	if params == nil || params.ThreadID == "" {
+		return nil, errors.New("thread ID is required")
+	}
+	if err := s.callMcp(ctx, params.ThreadID, MethodMcpToolCall, params, &result); err != nil {
 		return nil, err
 	}
 	return &result, nil
