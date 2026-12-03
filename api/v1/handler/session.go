@@ -199,9 +199,16 @@ func (a *Api) ReadMcpResource(ctx *gin.Context) {
 			Meta:     item.Meta,
 		})
 	}
+	var id string
+	if result.OriginCallID != nil {
+		id = *result.OriginCallID
+	}
 	ctx.JSON(http.StatusOK, utils.Response{
 		Code: http.StatusOK,
-		Data: rsp,
+		Data: &entities.ReadMcpResourceRsp{
+			ID:        id,
+			Resources: rsp,
+		},
 	})
 }
 

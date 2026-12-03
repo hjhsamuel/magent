@@ -328,16 +328,21 @@ func (s *UserRuntime) callMcp(ctx context.Context, method Method, params, result
 }
 
 func (s *UserRuntime) ReadMcpResource(ctx context.Context, threadID, callID, server, uri string) (*McpResourceReadResponse, error) {
+	params := map[string]string{
+		"server": server,
+		"uri":    uri,
+	}
+	if threadID != "" {
+		params["threadId"] = threadID
+		if callID != "" {
+			params["originCallId"] = callID
+		}
+	}
 	var result McpResourceReadResponse
 	err := s.callMcp(
 		ctx,
 		MethodMcpResourceRead,
-		map[string]string{
-			"threadId":     threadID,
-			"originCallId": callID,
-			"server":       server,
-			"uri":          uri,
-		},
+		params,
 		&result,
 	)
 	if err != nil {
