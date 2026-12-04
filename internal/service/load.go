@@ -16,7 +16,7 @@ import (
 func (s *Service) load() error {
 	objs, err := s.store.FindSession(
 		context.Background(),
-		bson.M{"status": bson.M{"$ne": schema.SessionStateCompleted}},
+		bson.M{"status": bson.M{"$in": []schema.SessionState{schema.SessionStateInit, schema.SessionStateRunning}}},
 	)
 	if err != nil {
 		return err
@@ -31,19 +31,36 @@ func (s *Service) load() error {
 		s.runtimePod.Label.Key+"="+s.runtimePod.Label.Value,
 	)
 	if err != nil {
-		return err
+		logrus.WithError(err).Warn("get pod list")
+		return nil
 	}
 	podMap := make(map[string]corev1.PodPhase)
 	for _, item := range pods {
 		podMap[item.Name] = item.Status.Phase
 	}
 
-	userSession := make(map[int][]*schema.Session)
+	var (
+		userSession = make(map[int][]*schema.Session)
+		initSession = make([]bson.ObjectID, 0)
+	)
 	for _, item := range objs {
+		if item.Status == schema.SessionStateInit {
+			initSession = append(initSession, item.ID)
+			continue
+		}
 		if _, ok := userSession[item.User]; !ok {
 			userSession[item.User] = make([]*schema.Session, 0)
 		}
 		userSession[item.User] = append(userSession[item.User], item)
+	}
+
+	if len(initSession) != 0 {
+		// 将 init 状态的会话删除
+		_ = s.store.UpdateSession(
+			context.Background(),
+			bson.M{"_id": bson.M{"$in": initSession}},
+			bson.M{"$set": bson.M{"status": schema.SessionStateDeleted}},
+		)
 	}
 
 	for userId, sessionObjs := range userSession {
