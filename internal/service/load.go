@@ -113,7 +113,7 @@ func (s *Service) syncSession(userId int, objs ...*schema.Session) error {
 			if err != nil {
 				continue
 			}
-			r, err := ur.OpenRuntime(context.Background(), id)
+			r, err := ur.ResumeRuntime(context.Background(), id)
 			if err != nil {
 				producer.Close()
 				continue

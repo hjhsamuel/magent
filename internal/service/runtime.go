@@ -40,7 +40,7 @@ func (s *Service) Listen(
 		runId string
 	)
 	if sessionId == "" {
-		r, err := cs.OpenRuntime(context.Background(), "")
+		r, err := cs.NewRuntime(context.Background(), codex.ThreadStartParams{})
 		if err != nil {
 			return err
 		}
@@ -201,7 +201,7 @@ func (s *Service) Chat(
 		producer.Close()
 		return errors.New("open sse connection first")
 	}
-	r, err := cs.OpenRuntime(context.Background(), obj.RunId)
+	r, err := cs.ResumeRuntime(context.Background(), obj.RunId)
 	if err != nil {
 		producer.Close()
 		return err

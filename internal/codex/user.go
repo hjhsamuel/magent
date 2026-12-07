@@ -70,9 +70,40 @@ func (s *UserRuntime) activeRuntimeLocked(threadID string) *Runtime {
 	return r
 }
 
-// OpenRuntime creates a thread when threadID is empty, otherwise resumes it.
-// Repeated opens of an active thread return its existing Runtime.
-func (s *UserRuntime) OpenRuntime(ctx context.Context, threadID string) (*Runtime, error) {
+func (s *UserRuntime) NewRuntime(ctx context.Context, params ThreadStartParams) (*Runtime, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if s.closed {
+		return nil, errors.New("server closed")
+	}
+
+	r, err := s.connect(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	rsp, err := r.ThreadStart(ctx, params)
+	if err != nil {
+		_ = r.Close()
+		return nil, err
+	}
+	threadID := rsp.Thread.ID
+	s.runtimes[threadID] = r
+
+	go func() {
+		r.WaitClosed()
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if s.runtimes[threadID] == r {
+			delete(s.runtimes, threadID)
+		}
+	}()
+
+	return r, nil
+}
+
+func (s *UserRuntime) ResumeRuntime(ctx context.Context, threadID string) (*Runtime, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -88,9 +119,12 @@ func (s *UserRuntime) OpenRuntime(ctx context.Context, threadID string) (*Runtim
 	if err != nil {
 		return nil, err
 	}
-	threadID, err = r.OpenThread(ctx, threadID)
+	_, err = r.ThreadResume(ctx, ThreadResumeParams{
+		ThreadID:     threadID,
+		ExcludeTurns: true,
+	})
 	if err != nil {
-		r.Close()
+		_ = r.Close()
 		return nil, err
 	}
 	s.runtimes[threadID] = r

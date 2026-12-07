@@ -400,7 +400,11 @@ func (r *Runtime) ThreadResume(ctx context.Context, params ThreadResumeParams) (
 	if err == nil && (result.Thread.ID == "" || result.Thread.ID != params.ThreadID) {
 		err = errors.New("thread/resume: response thread ID mismatch")
 	}
-	return result, err
+	if err != nil {
+		return ThreadResponse{}, err
+	}
+	r.threadID = result.Thread.ID
+	return result, nil
 }
 
 // TurnStart returns the acknowledgement; completion arrives via Events.
@@ -563,33 +567,6 @@ func (r *Runtime) WaitClosed() {
 // ThreadID identifies a Runtime opened and bound by UserRuntime.
 func (r *Runtime) ThreadID() string {
 	return r.threadID
-}
-
-// OpenThread creates or resumes a thread and binds it before publishing the Runtime.
-// Call this before sharing the Runtime with other goroutines.
-func (r *Runtime) OpenThread(ctx context.Context, threadID string) (string, error) {
-	if r.threadID != "" {
-		return "", errors.New("runtime already bound to a thread")
-	}
-
-	var (
-		response ThreadResponse
-		err      error
-	)
-	if threadID == "" {
-		response, err = r.ThreadStart(ctx, ThreadStartParams{})
-	} else {
-		response, err = r.ThreadResume(ctx, ThreadResumeParams{
-			ThreadID:     threadID,
-			ExcludeTurns: true,
-		})
-	}
-	if err != nil {
-		return "", err
-	}
-
-	r.threadID = response.Thread.ID
-	return r.threadID, nil
 }
 
 // ThreadRead queries a thread without resuming or binding it.

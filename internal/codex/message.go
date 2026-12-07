@@ -88,9 +88,10 @@ type ListSkillsParams struct {
 }
 
 type ThreadStartParams struct {
-	Model          string `json:"model,omitempty"`
-	ApprovalPolicy any    `json:"approvalPolicy,omitempty"`
-	Sandbox        string `json:"sandbox,omitempty"`
+	Model             string               `json:"model,omitempty"`
+	ApprovalPolicy    any                  `json:"approvalPolicy,omitempty"`
+	ApprovalsReviewer ApprovalReviewerKind `json:"approvalsReviewer,omitempty"`
+	Sandbox           string               `json:"sandbox,omitempty"`
 }
 
 type ThreadResumeParams struct {

@@ -282,7 +282,9 @@ func (c *CronUserJob) Run() {
 		logrus.WithError(err).Error("runtime connect")
 		return
 	}
-	r, err := ur.OpenRuntime(context.Background(), "")
+	r, err := ur.NewRuntime(context.Background(), codex.ThreadStartParams{
+		ApprovalPolicy: codex.ApprovalPolicyKindNever,
+	})
 	if err != nil {
 		logrus.WithError(err).Error("create runtime session")
 		return
