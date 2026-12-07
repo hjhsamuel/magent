@@ -87,7 +87,11 @@ type ListSkillsParams struct {
 	ForceReload bool `json:"forceReload"`
 }
 
-type ThreadStartParams struct{}
+type ThreadStartParams struct {
+	Model          string `json:"model,omitempty"`
+	ApprovalPolicy any    `json:"approvalPolicy,omitempty"`
+	Sandbox        string `json:"sandbox,omitempty"`
+}
 
 type ThreadResumeParams struct {
 	ThreadID     string `json:"threadId"`

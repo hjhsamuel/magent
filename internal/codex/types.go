@@ -1,11 +1,19 @@
 package codex
 
-import "encoding/json"
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"strings"
+
+	"github.com/BurntSushi/toml"
+)
 
 type Config struct {
 	Model                 string               `toml:"model"`
 	ModelProvider         string               `toml:"model_provider"`
-	ApprovalPolicy        *ApprovalPolicy      `toml:"approval_policy"`
+	ApprovalPolicy        *ApprovalPolicy      `toml:"approval_policy,omitempty"`
+	ApprovalsReviewer     ApprovalReviewerKind `toml:"approvals_reviewer,omitempty"`
 	ForcedLoginMethod     ForcedLoginKind      `toml:"forced_login_method"`
 	ModelReasoningEffort  ReasoningEffort      `toml:"model_reasoning_effort"`
 	WebSearch             WebSearchKind        `toml:"web_search"`
@@ -16,8 +24,65 @@ type Config struct {
 	McpServers            map[string]McpServer `toml:"mcp_servers,omitempty"`
 }
 
+type ApprovalReviewerKind string
+
+const (
+	ApprovalReviewerKindUser ApprovalReviewerKind = "user"
+	ApprovalReviewerKindAuto ApprovalReviewerKind = "auto_review"
+)
+
 type ApprovalPolicy struct {
-	Granular ApprovalGranular `toml:"granular"`
+	Name     *string           `toml:"name"`
+	Granular *ApprovalGranular `toml:"granular"`
+}
+
+func (p *ApprovalPolicy) UnmarshalTOML(value any) error {
+	switch v := value.(type) {
+	case string:
+		*p = ApprovalPolicy{Name: &v}
+	case map[string]any:
+		raw, err := toml.Marshal(v)
+		if err != nil {
+			return err
+		}
+
+		var obj struct {
+			Granular ApprovalGranular `toml:"granular"`
+		}
+		if err = toml.Unmarshal(raw, &obj); err != nil {
+			return err
+		}
+		*p = ApprovalPolicy{Granular: &obj.Granular}
+	default:
+		return fmt.Errorf("approval_policy must be a string or a granular table")
+	}
+	return nil
+}
+
+func (p *ApprovalPolicy) MarshalTOML() ([]byte, error) {
+	if p.Name == nil && p.Granular == nil {
+		return []byte(""), nil
+	}
+
+	if p.Name != nil {
+		return []byte(quoteTOMLString(*p.Name)), nil
+	}
+
+	content, err := toml.Marshal(p.Granular)
+	if err != nil {
+		return nil, err
+	}
+	b := bytes.NewBuffer(nil)
+	b.Write([]byte("{ granular = { "))
+	b.Write(bytes.ReplaceAll(bytes.TrimSpace(content), []byte("\n"), []byte(", ")))
+	b.Write([]byte(" } }"))
+	return b.Bytes(), nil
+}
+
+func quoteTOMLString(s string) string {
+	// JSON string escapes are valid in TOML basic strings. TOML also requires DEL to be escaped.
+	quoted, _ := json.Marshal(s)
+	return strings.ReplaceAll(string(quoted), "\x7f", `\u007f`)
 }
 
 type ApprovalGranular struct {

@@ -217,6 +217,9 @@ func (c *CronOnlineTools) Run() {
 		logrus.WithError(err).Error("get tools")
 		return
 	}
+	if len(tools) == 0 {
+		return
+	}
 
 	updateMcp, updateSkill, err := c.s.updateWorkspaceConfig(tools...)
 	if err != nil {

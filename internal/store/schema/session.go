@@ -27,3 +27,10 @@ const (
 	SessionStateCompleted
 	SessionStateDeleted
 )
+
+type SessionType int
+
+const (
+	SessionTypeChat    SessionType = iota // chat
+	SessionTypeCronJob                    // cronjob
+)
