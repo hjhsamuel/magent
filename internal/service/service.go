@@ -48,6 +48,11 @@ func (s *Service) initCronJobs() error {
 		return err
 	}
 
+	err = s.cron.AddCronJob("_remove_session", "@daily 01:00", &CronRemoveSession{s: s})
+	if err != nil {
+		return err
+	}
+
 	objs, err := s.store.GetCronJobs(context.Background(), bson.M{"status": schema.CronStateOnline})
 	if err != nil {
 		return err

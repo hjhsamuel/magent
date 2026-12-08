@@ -201,6 +201,10 @@ func NewCronService() *CronService {
 	return &CronService{c: c}
 }
 
+/*
+-------------------------------------- Inner CronJob -----------------------------------------
+*/
+
 type CronOnlineTools struct {
 	s *Service
 }
@@ -260,6 +264,82 @@ func (c *CronOnlineTools) Run() {
 		)
 	}
 }
+
+type CronRemoveSession struct {
+	s *Service
+}
+
+func (c *CronRemoveSession) Run() {
+	objs, err := c.s.store.FindSession(
+		context.Background(),
+		bson.M{"updated_at": bson.M{"$lt": time.Now().Add(-time.Hour * 24 * 30)}},
+	)
+	if err != nil {
+		logrus.WithError(err).Error("find session to remove")
+		return
+	}
+	if len(objs) == 0 {
+		return
+	}
+
+	userMap := make(map[int]*UserSessionGroup)
+	for _, item := range objs {
+		v, ok := userMap[item.User]
+		if !ok {
+			v = &UserSessionGroup{
+				User:   item.User,
+				IDs:    make([]bson.ObjectID, 0),
+				RunIDs: make([]string, 0),
+			}
+		}
+		v.IDs = append(v.IDs, item.ID)
+		v.RunIDs = append(v.RunIDs, item.RunId)
+		userMap[item.User] = v
+	}
+	for userId, group := range userMap {
+		ur, err := c.s.cm.CreateOrGet(userId, c.s.getWebsocketHeaders())
+		if err != nil {
+			logrus.WithError(err).WithField("user", userId).Error("get websocket")
+			continue
+		}
+
+		ids := make([]bson.ObjectID, 0)
+		// 删除 runtime 数据
+		out, err := ur.DeleteThreads(context.Background(), group.RunIDs...)
+		if err != nil {
+			// 部分失败
+			logrus.WithError(err).Error("delete session")
+			if len(out) == 0 {
+				continue
+			}
+			outMap := make(map[string]struct{})
+			for _, id := range out {
+				outMap[id] = struct{}{}
+			}
+			for index, id := range group.RunIDs {
+				if _, ok := outMap[id]; ok {
+					ids = append(ids, group.IDs[index])
+				}
+			}
+		} else {
+			// 全部成功
+			ids = group.IDs
+		}
+		if len(ids) == 0 {
+			continue
+		}
+		// 会话状态置为 deleted
+		_ = c.s.store.UpdateSession(
+			context.Background(),
+			bson.M{"_id": bson.M{"$in": group.IDs}},
+			bson.M{"$set": bson.M{"status": schema.SessionStateDeleted}},
+		)
+	}
+}
+
+/*
+---------------------------------------------- User CronJob --------------------------------------------
+*/
 
 type CronUserJob struct {
 	s       *Service

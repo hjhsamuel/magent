@@ -387,8 +387,9 @@ func (s *Service) generateSessionTitle(
 
 	title, err := s.topic.Complete(ctx, "", prompts.TopicPrompt, content)
 	if err != nil {
-		if len(content) > 20 {
-			title = content[:18] + "..."
+		logrus.WithError(err).Warn("generate session title")
+		if len(content) > 40 {
+			title = content[:36] + "..."
 		} else {
 			title = content
 		}

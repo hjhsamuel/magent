@@ -7,6 +7,7 @@ import (
 
 	"github.com/hjhsamuel/magent/internal/codex"
 	"github.com/hjhsamuel/magent/internal/ringbuffer"
+	"go.mongodb.org/mongo-driver/v2/bson"
 )
 
 const (
@@ -191,4 +192,10 @@ func parseRuntimeMessage(e codex.Message) (*ringbuffer.Payload, *completedTurn, 
 	default:
 		return nil, nil, nil
 	}
+}
+
+type UserSessionGroup struct {
+	User   int
+	IDs    []bson.ObjectID
+	RunIDs []string
 }

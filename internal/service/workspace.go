@@ -44,7 +44,12 @@ func (s *Service) CheckWorkspaceStatus(auth *utils.Auth) (corev1.PodPhase, error
 			}
 			return corev1.PodUnknown, err
 		}
-		return pod.Status.Phase, nil
+		// pod 状态为 running，需要等待 websocket 连接成功
+		if pod.Status.Phase == corev1.PodRunning {
+			return corev1.PodPending, nil
+		} else {
+			return pod.Status.Phase, nil
+		}
 	}
 	_ = transport.Close()
 
