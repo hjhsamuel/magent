@@ -270,12 +270,22 @@ type CronRemoveSession struct {
 }
 
 func (c *CronRemoveSession) Run() {
-	objs, err := c.s.store.FindSession(
+	err := c.s.store.UpdateSession(
 		context.Background(),
 		bson.M{"updated_at": bson.M{"$lt": time.Now().Add(-time.Hour * 24 * 30)}},
+		bson.M{"$set": bson.M{"status": schema.SessionStateArchived}},
 	)
 	if err != nil {
-		logrus.WithError(err).Error("find session to remove")
+		logrus.WithError(err).Error("archive session")
+		return
+	}
+
+	objs, err := c.s.store.FindSession(
+		context.Background(),
+		bson.M{"status": schema.SessionStateArchived},
+	)
+	if err != nil {
+		logrus.WithError(err).Error("find archived session")
 		return
 	}
 	if len(objs) == 0 {
@@ -331,7 +341,7 @@ func (c *CronRemoveSession) Run() {
 		// 会话状态置为 deleted
 		_ = c.s.store.UpdateSession(
 			context.Background(),
-			bson.M{"_id": bson.M{"$in": group.IDs}},
+			bson.M{"_id": bson.M{"$in": ids}},
 			bson.M{"$set": bson.M{"status": schema.SessionStateDeleted}},
 		)
 	}

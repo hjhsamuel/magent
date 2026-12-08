@@ -22,10 +22,11 @@ type Session struct {
 type SessionState int
 
 const (
-	SessionStateInit SessionState = iota
-	SessionStateRunning
-	SessionStateCompleted
-	SessionStateDeleted
+	SessionStateInit      SessionState = iota // 初始状态
+	SessionStateRunning                       // 运行中
+	SessionStateCompleted                     // 运行结束
+	SessionStateDeleted                       // 已删除
+	SessionStateArchived                      // 已归档
 )
 
 type SessionType int

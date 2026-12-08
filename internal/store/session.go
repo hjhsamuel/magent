@@ -43,7 +43,7 @@ func (d *Store) UpdateSession(
 	filter bson.M,
 	update bson.M,
 ) error {
-	_, err := d.getCollection(schema.SessionCollection).UpdateOne(ctx, filter, update)
+	_, err := d.getCollection(schema.SessionCollection).UpdateMany(ctx, filter, update)
 	return err
 }
 

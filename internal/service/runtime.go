@@ -66,9 +66,15 @@ func (s *Service) Listen(
 		obj, err := s.store.GetSession(
 			ctx,
 			bson.M{
-				"_id":    sid,
-				"user":   auth.ID,
-				"status": bson.M{"$ne": schema.SessionStateDeleted},
+				"_id":  sid,
+				"user": auth.ID,
+				"status": bson.M{
+					"$in": []schema.SessionState{
+						schema.SessionStateInit,
+						schema.SessionStateRunning,
+						schema.SessionStateCompleted,
+					},
+				},
 			},
 		)
 		if err != nil {
@@ -479,9 +485,13 @@ func (s *Service) ReadMcpResource(
 	obj, err := s.store.GetSession(
 		context.Background(),
 		bson.M{
-			"_id":    sid,
-			"user":   auth.ID,
-			"status": bson.M{"$ne": schema.SessionStateDeleted},
+			"_id":  sid,
+			"user": auth.ID,
+			"status": bson.M{"$in": []schema.SessionState{
+				schema.SessionStateInit,
+				schema.SessionStateRunning,
+				schema.SessionStateCompleted,
+			}},
 		},
 	)
 	if err != nil {
@@ -512,9 +522,13 @@ func (s *Service) McpToolCall(
 	obj, err := s.store.GetSession(
 		context.Background(),
 		bson.M{
-			"_id":    sid,
-			"user":   auth.ID,
-			"status": bson.M{"$ne": schema.SessionStateDeleted},
+			"_id":  sid,
+			"user": auth.ID,
+			"status": bson.M{"$in": []schema.SessionState{
+				schema.SessionStateInit,
+				schema.SessionStateRunning,
+				schema.SessionStateCompleted,
+			}},
 		},
 	)
 	if err != nil {

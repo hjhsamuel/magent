@@ -22,8 +22,12 @@ func (s *Service) GetSessionList(
 	limit int64,
 ) ([]*schema.Session, error) {
 	filter := bson.M{
-		"user":   auth.ID,
-		"status": bson.M{"$ne": schema.SessionStateDeleted},
+		"user": auth.ID,
+		"status": bson.M{"$in": []schema.SessionState{
+			schema.SessionStateInit,
+			schema.SessionStateRunning,
+			schema.SessionStateCompleted,
+		}},
 	}
 	if offset != "" {
 		id, err := bson.ObjectIDFromHex(offset)
