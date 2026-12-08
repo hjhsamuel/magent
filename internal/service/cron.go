@@ -400,6 +400,7 @@ func (c *CronUserJob) Run() {
 		Status:    schema.SessionStateInit,
 		RunId:     r.ThreadID(),
 		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
 	})
 	if err != nil {
 		logrus.WithError(err).Error("create session")

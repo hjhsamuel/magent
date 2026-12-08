@@ -52,6 +52,7 @@ func (s *Service) Listen(
 			Status:    schema.SessionStateInit,
 			RunId:     runId,
 			CreatedAt: time.Now(),
+			UpdatedAt: time.Now(),
 		})
 		if err != nil {
 			_ = r.Close()
