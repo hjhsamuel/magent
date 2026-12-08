@@ -155,3 +155,11 @@ func quoteTOMLString(s string) string {
 	quoted, _ := json.Marshal(s)
 	return strings.ReplaceAll(string(quoted), "\x7f", `\u007f`)
 }
+
+type Agent struct {
+	Name            string          `toml:"name"`
+	Description     string          `toml:"description"`
+	Instruct        string          `toml:"developer_instructions"`
+	Model           string          `toml:"model,omitempty"`
+	ReasoningEffort ReasoningEffort `toml:"model_reasoning_effort,omitempty"`
+}

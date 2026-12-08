@@ -160,6 +160,12 @@ func (s *Service) initUserWorkspace(parent context.Context, auth *utils.Auth) er
 								SubPath:   SkillDirName,
 								ReadOnly:  true,
 							},
+							//{
+							//	Name:      "workspace",
+							//	MountPath: "/root/.codex/agents",
+							//	SubPath:   AgentDirName,
+							//	ReadOnly:  true,
+							//},
 						},
 					}},
 					Volumes: []corev1.Volume{

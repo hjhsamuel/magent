@@ -15,6 +15,7 @@ const (
 
 	UserWorkDirName = "user"
 	SkillDirName    = "skills"
+	AgentDirName    = "agents"
 	TempDirName     = "temp"
 )
 
