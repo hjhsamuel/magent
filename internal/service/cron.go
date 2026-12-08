@@ -272,7 +272,14 @@ type CronRemoveSession struct {
 func (c *CronRemoveSession) Run() {
 	err := c.s.store.UpdateSession(
 		context.Background(),
-		bson.M{"updated_at": bson.M{"$lt": time.Now().Add(-time.Hour * 24 * 30)}},
+		bson.M{
+			"status": bson.M{"$in": []schema.SessionState{
+				schema.SessionStateInit,
+				schema.SessionStateRunning,
+				schema.SessionStateCompleted,
+			}},
+			"updated_at": bson.M{"$lt": time.Now().Add(-time.Hour * 24 * 30)},
+		},
 		bson.M{"$set": bson.M{"status": schema.SessionStateArchived}},
 	)
 	if err != nil {
