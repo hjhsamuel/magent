@@ -14,7 +14,6 @@ import (
 	"github.com/hjhsamuel/magent/internal/codex"
 	"github.com/hjhsamuel/magent/internal/store/schema"
 	"github.com/hjhsamuel/magent/pkg/cryptox"
-	"github.com/hjhsamuel/magent/pkg/fx"
 	"github.com/hjhsamuel/magent/pkg/token"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -200,20 +199,6 @@ func (s *Service) createUserWorkspace(auth *utils.Auth) error {
 	}
 
 	_ = os.MkdirAll(path, os.ModePerm)
-
-	if err := fx.CopyFile(
-		filepath.Join(WorkspaceDir, "models.json"),
-		filepath.Join(path, "models.json"),
-	); err != nil {
-		return err
-	}
-
-	if err := fx.CopyFile(
-		filepath.Join(WorkspaceDir, "config.toml"),
-		filepath.Join(path, "config.toml"),
-	); err != nil {
-		return err
-	}
 
 	return nil
 }
