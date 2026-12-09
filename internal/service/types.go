@@ -13,6 +13,7 @@ import (
 const (
 	WorkspaceDir = "workspace"
 
+	ConfigDirName   = "codex"
 	UserWorkDirName = "user"
 	SkillDirName    = "skills"
 	AgentDirName    = "agents"

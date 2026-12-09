@@ -32,7 +32,7 @@ type ToolState int
 
 const (
 	ToolStateOnline    ToolState = iota // 已上线
-	ToolStatusReady                     // 准备完毕，等待自动上线
-	ToolStatusLoading                   // 安装中
+	ToolStateReady                      // 准备完毕，等待自动上线
+	ToolStateLoading                    // 安装中
 	ToolStateUninstall                  // 准备卸载
 )

@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/BurntSushi/toml"
@@ -151,6 +150,11 @@ func (s *Service) initUserWorkspace(parent context.Context, auth *utils.Auth) er
 						VolumeMounts: []corev1.VolumeMount{
 							{
 								Name:      "workspace",
+								MountPath: "/etc/codex",
+								SubPath:   ConfigDirName,
+							},
+							{
+								Name:      "workspace",
 								MountPath: "/app/.codex",
 								SubPath:   fmt.Sprintf("%s/%d", UserWorkDirName, auth.ID),
 							},
@@ -214,93 +218,47 @@ func (s *Service) createUserWorkspace(auth *utils.Auth) error {
 	return nil
 }
 
-func (s *Service) updateAllUserWorkspace(hasMcp, hasSkill bool) error {
-	// 更新文件
-	var (
-		rootPath = filepath.Join(WorkspaceDir, UserWorkDirName)
-		cfgPath  = filepath.Join(WorkspaceDir, "config.toml")
-	)
-	entries, err := os.ReadDir(rootPath)
-	if err != nil {
-		return err
-	}
-	for _, item := range entries {
-		_ = fx.CopyFile(
-			cfgPath,
-			filepath.Join(rootPath, item.Name(), "config.toml"),
-		)
-	}
-	// 获取 pod
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-
-	pods, err := s.k8s.GetPodList(ctx, s.k8s.Namespace(), s.runtimePod.Label.Key+"="+s.runtimePod.Label.Value)
-	if err != nil {
-		return err
-	}
-	// 发送信号
-	for _, item := range pods {
-		strId := strings.TrimPrefix(item.Name, "codex-")
-		userId, err := strconv.Atoi(strId)
-		if err != nil {
-			continue
-		}
-		ur, err := s.cm.CreateOrGet(userId, s.getWebsocketHeaders())
-		if err != nil {
-			continue
-		}
-		_ = ur.ReloadSkillsAndMCPServers(context.Background(), hasMcp, hasSkill)
-	}
-
-	return nil
-}
-
-func (s *Service) updateWorkspaceConfig(tools ...*schema.Tool) (bool, bool, error) {
+func (s *Service) updateWorkspaceConfig(tools ...*schema.Tool) error {
 	if len(tools) == 0 {
-		return false, false, nil
+		return nil
 	}
 
 	var (
-		addMcps, delMcps       = make([]*schema.Tool, 0), make([]*schema.Tool, 0)
-		updateMcp, updateSkill = false, false
+		addMcps = make([]*schema.Tool, 0)
+		delMcps = make([]*schema.Tool, 0)
 	)
 	for _, item := range tools {
-		if item.Status != schema.ToolStatusReady && item.Status != schema.ToolStateUninstall {
+		if item.Kind != schema.ToolMcp {
 			continue
 		}
 
-		switch item.Kind {
-		case schema.ToolMcp:
-			updateMcp = true
-			// mcp 需要更新用户配置
-			if item.Status == schema.ToolStatusReady {
-				addMcps = append(addMcps, item)
-			} else if item.Status == schema.ToolStateUninstall {
-				delMcps = append(delMcps, item)
-			}
-		case schema.ToolSkill:
-			// skill 目录已经更新，只需要发送信号即可
-			updateSkill = true
+		switch item.Status {
+		case schema.ToolStateReady:
+			addMcps = append(addMcps, item)
+		case schema.ToolStateUninstall:
+			delMcps = append(delMcps, item)
+		default:
+			continue
 		}
 	}
 
 	// 更新 config.toml
-	if updateMcp {
+	if len(addMcps) != 0 || len(delMcps) != 0 {
 		cfg, err := s.getWorkspaceConfig(addMcps, delMcps)
 		if err != nil {
-			return false, false, err
+			return err
 		}
 		content, err := toml.Marshal(cfg)
 		if err != nil {
-			return false, false, err
+			return err
 		}
-		err = os.WriteFile(filepath.Join(WorkspaceDir, "config.toml"), content, 0644)
+		err = os.WriteFile(filepath.Join(WorkspaceDir, ConfigDirName, "config.toml"), content, 0644)
 		if err != nil {
-			return false, false, err
+			return err
 		}
 	}
 
-	return updateMcp, updateSkill, nil
+	return nil
 }
 
 func (s *Service) isUserWorkspaceExists(auth *utils.Auth) (string, bool) {

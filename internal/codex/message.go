@@ -40,10 +40,8 @@ const (
 
 	MethodError Method = "error"
 
-	MethodListSkills       Method = "skills/list"
-	MethodReloadMCPServers Method = "config/mcpServer/reload"
-	MethodMcpResourceRead  Method = "mcpServer/resource/read"
-	MethodMcpToolCall      Method = "mcpServer/tool/call"
+	MethodMcpResourceRead Method = "mcpServer/resource/read"
+	MethodMcpToolCall     Method = "mcpServer/tool/call"
 )
 
 type Message struct {

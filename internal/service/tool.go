@@ -20,7 +20,7 @@ func (s *Service) AddMcp(auth *utils.Auth, obj *schema.Tool) (string, error) {
 	obj.Kind = schema.ToolMcp
 	obj.Creator = auth.ID
 	obj.CreatedAt = time.Now()
-	obj.Status = schema.ToolStatusReady
+	obj.Status = schema.ToolStateReady
 
 	id, err := s.store.AddTool(context.Background(), obj)
 	if err != nil {
@@ -31,7 +31,7 @@ func (s *Service) AddMcp(auth *utils.Auth, obj *schema.Tool) (string, error) {
 
 func (s *Service) AddSkill(auth *utils.Auth, obj *schema.Tool) (string, error) {
 	obj.Kind = schema.ToolSkill
-	obj.Status = schema.ToolStatusLoading
+	obj.Status = schema.ToolStateLoading
 	obj.Creator = auth.ID
 	obj.CreatedAt = time.Now()
 
@@ -63,7 +63,7 @@ func (s *Service) downloadAndInstallSkill(id bson.ObjectID, url string) {
 			context.Background(),
 			filter,
 			bson.M{"$set": bson.M{
-				"status":      schema.ToolStatusReady,
+				"status":      schema.ToolStateOnline,
 				"name":        fm.Name,
 				"description": fm.Description,
 				"updated_at":  time.Now(),

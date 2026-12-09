@@ -212,10 +212,13 @@ type CronOnlineTools struct {
 func (c *CronOnlineTools) Run() {
 	tools, err := c.s.store.FindTools(
 		context.Background(),
-		bson.M{"status": bson.M{"$in": []schema.ToolState{
-			schema.ToolStatusReady,
-			schema.ToolStateUninstall,
-		}}},
+		bson.M{
+			"kind": schema.ToolMcp,
+			"status": bson.M{"$in": []schema.ToolState{
+				schema.ToolStateReady,
+				schema.ToolStateUninstall,
+			}},
+		},
 	)
 	if err != nil {
 		logrus.WithError(err).Error("get tools")
@@ -225,14 +228,10 @@ func (c *CronOnlineTools) Run() {
 		return
 	}
 
-	updateMcp, updateSkill, err := c.s.updateWorkspaceConfig(tools...)
+	err = c.s.updateWorkspaceConfig(tools...)
 	if err != nil {
 		logrus.WithError(err).Error("update workspace")
 		return
-	}
-
-	if err = c.s.updateAllUserWorkspace(updateMcp, updateSkill); err != nil {
-		logrus.WithError(err).Error("update user workspace")
 	}
 
 	var (
@@ -241,7 +240,7 @@ func (c *CronOnlineTools) Run() {
 	)
 	for _, item := range tools {
 		switch item.Status {
-		case schema.ToolStatusReady:
+		case schema.ToolStateReady:
 			onlineIds = append(onlineIds, item.ID)
 		case schema.ToolStateUninstall:
 			offlineIds = append(offlineIds, item.ID)
