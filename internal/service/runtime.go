@@ -683,7 +683,19 @@ func (s *Service) AppendModelContextFromMcp(
 	// 先更新消息
 	if err = s.store.UpdateTurn(
 		context.Background(),
-		bson.M{"_id": tid, "session": sid, "messages.mcp_app.id": callId},
+		bson.M{
+			"_id":     tid,
+			"session": sid,
+			"messages": bson.M{
+				"$elemMatch": bson.M{
+					"mcp_app.id": callId,
+					"$or": bson.A{
+						bson.M{"disable": false},
+						bson.M{"disable": bson.M{"$exists": false}},
+					},
+				},
+			},
+		},
 		bson.M{"$set": bson.M{"messages.$.disable": true}},
 	); err != nil {
 		return err

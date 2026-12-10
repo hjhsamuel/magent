@@ -1583,6 +1583,10 @@ const docTemplate = `{
                     "description": "创建时间",
                     "type": "integer"
                 },
+                "disable": {
+                    "description": "该消息是否可用（仅用于 mcp apps ui）",
+                    "type": "boolean"
+                },
                 "mcp_app": {
                     "description": "mcp app",
                     "$ref": "#/definitions/entities.McpApp"

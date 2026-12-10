@@ -110,6 +110,7 @@ type Message struct {
 	Content   string  `json:"content"`           // 消息
 	McpApp    *McpApp `json:"mcp_app,omitempty"` // mcp app
 	CreatedAt int64   `json:"created_at"`        // 创建时间
+	Disable   bool    `json:"disable"`           // 该消息是否可用（仅用于 mcp apps ui）
 }
 
 type McpApp struct {

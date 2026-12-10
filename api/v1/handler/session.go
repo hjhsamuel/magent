@@ -453,6 +453,7 @@ func (a *Api) GetTurns(ctx *gin.Context) {
 				Role:      string(elem.Role),
 				Content:   elem.Content,
 				CreatedAt: elem.CreatedAt.Unix(),
+				Disable:   elem.Disable,
 			}
 			if elem.McpApp != nil {
 				message.McpApp = &entities.McpApp{
