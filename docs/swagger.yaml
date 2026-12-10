@@ -29,6 +29,22 @@ definitions:
         description: 远程地址。mcp：mcp server 地址；skill：压缩包下载地址
         type: string
     type: object
+  entities.AppendModelContextReq:
+    properties:
+      call_id:
+        description: mcp apps 工具调用 id。在上下文添加成功后，会将表单置为不可用
+        type: string
+      content:
+        description: 上下文信息（目前仅支持文本类型）
+        items:
+          type: object
+        type: array
+      structured_content:
+        description: 结构化上下文信息
+        type: object
+    required:
+    - call_id
+    type: object
   entities.ApprovalInfo:
     properties:
       id:
@@ -704,6 +720,55 @@ paths:
                   $ref: '#/definitions/entities.McpToolCallRsp'
               type: object
       summary: 调用 MCP 工具
+      tags:
+      - session
+  /magent/v1/session/{id}/turn/{turn_id}/context:
+    post:
+      consumes:
+      - application/json
+      description: call_id 为必填项。content 和 structured_content 至少提供一项，content 目前仅支持文本条目。
+      parameters:
+      - description: 会话 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 轮次 ID
+        in: path
+        name: turn_id
+        required: true
+        type: string
+      - description: 模型上下文
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/entities.AppendModelContextReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 追加成功，data 为 OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.Response'
+            - properties:
+                data:
+                  type: string
+              type: object
+        "400":
+          description: 请求参数错误
+          schema:
+            $ref: '#/definitions/utils.Response'
+        "401":
+          description: 身份验证失败
+          schema:
+            $ref: '#/definitions/utils.Response'
+        "500":
+          description: 服务内部错误
+          schema:
+            $ref: '#/definitions/utils.Response'
+      summary: 追加模型上下文
       tags:
       - session
   /magent/v1/session/{id}/turn/{turn_id}/items:

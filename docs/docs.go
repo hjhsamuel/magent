@@ -731,6 +731,84 @@ const docTemplate = `{
                 }
             }
         },
+        "/magent/v1/session/{id}/turn/{turn_id}/context": {
+            "post": {
+                "description": "call_id 为必填项。content 和 structured_content 至少提供一项，content 目前仅支持文本条目。",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session"
+                ],
+                "summary": "追加模型上下文",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "会话 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "轮次 ID",
+                        "name": "turn_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "模型上下文",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/entities.AppendModelContextReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "追加成功，data 为 OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/utils.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "请求参数错误",
+                        "schema": {
+                            "$ref": "#/definitions/utils.Response"
+                        }
+                    },
+                    "401": {
+                        "description": "身份验证失败",
+                        "schema": {
+                            "$ref": "#/definitions/utils.Response"
+                        }
+                    },
+                    "500": {
+                        "description": "服务内部错误",
+                        "schema": {
+                            "$ref": "#/definitions/utils.Response"
+                        }
+                    }
+                }
+            }
+        },
         "/magent/v1/session/{id}/turn/{turn_id}/items": {
             "get": {
                 "description": "通过 SSE 返回指定轮次的条目，成功结束时写入 data 为 \"OK\" 的 JSON 响应。",
@@ -1239,6 +1317,29 @@ const docTemplate = `{
                 "url": {
                     "description": "远程地址。mcp：mcp server 地址；skill：压缩包下载地址",
                     "type": "string"
+                }
+            }
+        },
+        "entities.AppendModelContextReq": {
+            "type": "object",
+            "required": [
+                "call_id"
+            ],
+            "properties": {
+                "call_id": {
+                    "description": "mcp apps 工具调用 id。在上下文添加成功后，会将表单置为不可用",
+                    "type": "string"
+                },
+                "content": {
+                    "description": "上下文信息（目前仅支持文本类型）",
+                    "type": "array",
+                    "items": {
+                        "type": "object"
+                    }
+                },
+                "structured_content": {
+                    "description": "结构化上下文信息",
+                    "type": "object"
                 }
             }
         },
