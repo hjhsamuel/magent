@@ -23,6 +23,7 @@ type Message struct {
 	Content   string      `bson:"content"`
 	McpApp    *McpApp     `bson:"mcp_app"`
 	CreatedAt time.Time   `bson:"created_at"`
+	Disable   bool        `bson:"disable"`
 }
 
 type McpApp struct {

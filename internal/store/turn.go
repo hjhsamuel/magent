@@ -6,6 +6,7 @@ import (
 
 	"github.com/hjhsamuel/magent/internal/store/schema"
 	"go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
@@ -110,8 +111,14 @@ func (d *Store) StartTurn(
 }
 
 func (d *Store) UpdateTurn(ctx context.Context, filter, update bson.M) error {
-	_, err := d.getCollection(schema.TurnCollection).UpdateOne(ctx, filter, update)
-	return err
+	result, err := d.getCollection(schema.TurnCollection).UpdateOne(ctx, filter, update)
+	if err != nil {
+		return err
+	}
+	if result.ModifiedCount == 0 {
+		return mongo.ErrNoDocuments
+	}
+	return nil
 }
 
 func (d *Store) GetTurnList(

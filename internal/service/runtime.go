@@ -600,3 +600,104 @@ func (s *Service) Cancel(auth *utils.Auth, sessionId string) error {
 		TurnID:   turns[0].TurnID,
 	})
 }
+
+func (s *Service) AppendModelContextFromMcp(
+	auth *utils.Auth,
+	id string,
+	turnId string,
+	callId string,
+	content []json.RawMessage,
+	structuredContent json.RawMessage,
+) error {
+	sid, err := bson.ObjectIDFromHex(id)
+	if err != nil {
+		return err
+	}
+	tid, err := bson.ObjectIDFromHex(turnId)
+	if err != nil {
+		return err
+	}
+
+	// 只允许向轮次结束的会话添加内容
+	sObj, err := s.store.GetSession(
+		context.Background(),
+		bson.M{"_id": sid, "status": schema.SessionStateCompleted},
+	)
+	if err != nil {
+		return err
+	}
+
+	// 构造消息
+	contents := make([]any, 0)
+	for _, elem := range content {
+		var info map[string]any
+		if err = json.Unmarshal(elem, &info); err != nil {
+			logrus.WithError(err).WithField("content", string(elem)).Warn("parse inject content")
+			continue
+		}
+
+		vt, ok := info["type"].(string)
+		if !ok {
+			continue
+		}
+		// 暂时仅支持 text
+		switch vt {
+		case "text":
+			if v, vok := info["text"].(string); vok {
+				contents = append(contents, map[string]string{
+					"type": "input_text",
+					"text": v,
+				})
+			}
+		case "image":
+			continue
+		case "audio":
+			continue
+		case "tool_use":
+			continue
+		case "tool_result":
+			continue
+		default:
+			continue
+		}
+	}
+	if len(structuredContent) != 0 {
+		contents = append(contents, map[string]string{
+			"type": "input_text",
+			"text": string(structuredContent),
+		})
+	}
+	items := []any{
+		map[string]any{
+			"type":    "message",
+			"role":    "user",
+			"content": contents,
+		},
+	}
+
+	ur, err := s.cm.CreateOrGet(auth.ID, s.getWebsocketHeaders())
+	if err != nil {
+		return err
+	}
+
+	// 先更新消息
+	if err = s.store.UpdateTurn(
+		context.Background(),
+		bson.M{"_id": tid, "session": sid, "messages.mcp_app.id": callId},
+		bson.M{"$set": bson.M{"messages.$.disable": true}},
+	); err != nil {
+		return err
+	}
+
+	if err = ur.ThreadInjectItems(context.Background(), sObj.RunId, items); err != nil {
+		// 消息发送失败，需要将记录还原
+		_ = s.store.UpdateTurn(
+			context.Background(),
+			bson.M{"_id": tid, "messages.mcp_app.id": callId},
+			bson.M{"$set": bson.M{"messages.$.disable": false}},
+		)
+		return err
+	}
+
+	return nil
+}

@@ -63,6 +63,14 @@ type McpToolCallRsp struct {
 	Meta              json.RawMessage   `json:"_meta,omitempty" swaggertype:"object"`
 }
 
+type AppendModelContextReq struct {
+	ID                string            `uri:"id" swaggerignore:"true"`                  // 会话 id
+	TurnID            string            `uri:"turn_id" swaggerignore:"true"`             // 轮次 id
+	CallID            string            `json:"call_id" validate:"required"`             // mcp apps 工具调用 id。在上下文添加成功后，会将表单置为不可用
+	Content           []json.RawMessage `json:"content" swaggertype:"array,object"`      // 上下文信息（目前仅支持文本类型）
+	StructuredContent json.RawMessage   `json:"structured_content" swaggertype:"object"` // 结构化上下文信息
+}
+
 type GetSessionListReq struct {
 	Offset string `form:"offset"` // 检索游标
 	Limit  int64  `form:"limit"`  // 检索数量

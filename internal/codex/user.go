@@ -231,6 +231,19 @@ func (s *UserRuntime) ThreadTurns(ctx context.Context, limit int, threadIDs ...s
 	return results, nil
 }
 
+// ThreadInjectItems appends raw Responses API items to the thread's model-visible
+// history in order, without starting a turn.
+func (s *UserRuntime) ThreadInjectItems(ctx context.Context, threadID string, items []any) error {
+	if threadID == "" || len(items) == 0 {
+		return errors.New("thread ID and at least one item are required")
+	}
+	params := map[string]any{"threadId": threadID, "items": items}
+	if err := s.callTemporary(ctx, threadID, MethodThreadInjectItems, params, nil); err != nil {
+		return fmt.Errorf("inject items into thread %q: %w", threadID, err)
+	}
+	return nil
+}
+
 // ThreadItems returns all items of one turn in execution order.
 func (s *UserRuntime) ThreadItems(
 	ctx context.Context,
@@ -317,7 +330,7 @@ func (s *UserRuntime) DeleteThreads(ctx context.Context, threadIDs ...string) ([
 	return deleted, nil
 }
 
-func (s *UserRuntime) callMcp(ctx context.Context, threadID string, method Method, params, result any) error {
+func (s *UserRuntime) callTemporary(ctx context.Context, threadID string, method Method, params, result any) error {
 	s.mu.Lock()
 	r, err := s.connect(ctx)
 	s.mu.Unlock()
@@ -352,7 +365,7 @@ func (s *UserRuntime) ReadMcpResource(ctx context.Context, threadID, callID, ser
 		}
 	}
 	var result McpResourceReadResponse
-	err := s.callMcp(
+	err := s.callTemporary(
 		ctx,
 		threadID,
 		MethodMcpResourceRead,
@@ -370,7 +383,7 @@ func (s *UserRuntime) McpToolCall(ctx context.Context, params *McpServerToolCall
 	if params == nil || params.ThreadID == "" {
 		return nil, errors.New("thread ID is required")
 	}
-	if err := s.callMcp(ctx, params.ThreadID, MethodMcpToolCall, params, &result); err != nil {
+	if err := s.callTemporary(ctx, params.ThreadID, MethodMcpToolCall, params, &result); err != nil {
 		return nil, err
 	}
 	return &result, nil

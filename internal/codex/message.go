@@ -19,6 +19,7 @@ const (
 	MethodThreadTurnsList     Method = "thread/turns/list"
 	MethodThreadStatusChanged Method = "thread/status/changed"
 	MethodThreadItemsList     Method = "thread/items/list"
+	MethodThreadInjectItems   Method = "thread/inject_items"
 
 	MethodTurnStart     Method = "turn/start"
 	MethodTurnStarted   Method = "turn/started"

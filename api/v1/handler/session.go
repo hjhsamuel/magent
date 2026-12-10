@@ -271,6 +271,62 @@ func (a *Api) McpToolCall(ctx *gin.Context) {
 	})
 }
 
+// AppendModelContext 将 MCP 工具调用的上下文追加到会话。
+// @Summary 追加模型上下文
+// @Description call_id 为必填项。content 和 structured_content 至少提供一项，content 目前仅支持文本条目。
+// @Tags session
+// @Accept json
+// @Produce json
+// @Param id path string true "会话 ID"
+// @Param turn_id path string true "轮次 ID"
+// @Param body body entities.AppendModelContextReq true "模型上下文"
+// @Success 200 {object} utils.Response{data=string} "追加成功，data 为 OK"
+// @Failure 400 {object} utils.Response "请求参数错误"
+// @Failure 401 {object} utils.Response "身份验证失败"
+// @Failure 500 {object} utils.Response "服务内部错误"
+// @Router /magent/v1/session/{id}/turn/{turn_id}/context [post]
+func (a *Api) AppendModelContext(ctx *gin.Context) {
+	var req entities.AppendModelContextReq
+	_ = ctx.ShouldBindUri(&req)
+	_ = ctx.ShouldBindJSON(&req)
+
+	if req.ID == "" || req.TurnID == "" {
+		ctx.JSON(http.StatusBadRequest, utils.Response{
+			Code:    http.StatusBadRequest,
+			Message: "invalid params: id and turn_id are required",
+		})
+		return
+	}
+	if req.CallID == "" {
+		ctx.JSON(http.StatusBadRequest, utils.Response{
+			Code:    http.StatusBadRequest,
+			Message: "invalid params: call_id is required",
+		})
+		return
+	}
+	if len(req.Content) == 0 && len(req.StructuredContent) == 0 {
+		ctx.JSON(http.StatusBadRequest, utils.Response{
+			Code:    http.StatusBadRequest,
+			Message: "invalid params: at least one content or structured_content is required",
+		})
+		return
+	}
+
+	auth, _ := utils.GetAuth(ctx)
+	err := a.srv.AppendModelContextFromMcp(auth, req.ID, req.TurnID, req.CallID, req.Content, req.StructuredContent)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, utils.Response{
+			Code:    http.StatusInternalServerError,
+			Message: err.Error(),
+		})
+	} else {
+		ctx.JSON(http.StatusOK, utils.Response{
+			Code: http.StatusOK,
+			Data: "OK",
+		})
+	}
+}
+
 // GetSessionList 获取会话列表。
 // @Summary 获取会话列表
 // @Tags session
